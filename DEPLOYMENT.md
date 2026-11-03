@@ -1,6 +1,6 @@
 # CutiSG Deployment and Verification
 
-Reviewed 26 October 2026. This project builds an installable web PWA, not an APK/AAB. Keep version **1.0.0** until a version change is requested.
+Reviewed 3 November 2026. This project builds an installable web PWA, not an APK/AAB. Keep version **1.0.0** until a version change is requested.
 
 ## Build Requirements
 

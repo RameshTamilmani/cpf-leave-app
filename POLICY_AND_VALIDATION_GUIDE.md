@@ -1,6 +1,6 @@
 # CutiSG Policy and Validation Guide
 
-Implementation reference, reviewed 27 October 2026. Version baseline: 1.0.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
+Implementation reference, reviewed 3 November 2026. Version baseline: 1.0.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
 
 ## 1. Profile and Display
 
@@ -137,6 +137,7 @@ This table links the current specification to the functions changed or used by t
 | src/utils/officialHolidays.ts and src/hooks/useOfficialHolidays.ts | parseOfficialHolidays, mergeHolidaySources, useOfficialHolidays | Validate official holiday rows, merge/replace date sources, deduplicate special holidays and retain saved/built-in offline fallback. |
 | src/hooks/useModalScrollLock.ts | useModalScrollLock, lockPageScroll | Lock background movement while preserving internal scrolling, nested dialog locks and the page position after closing. |
 | src/context/LeaveContext.tsx | resetAllData, resetCycleWithWarningConfirm, resetEntireAppToDefaults | Implement the separate record, cycle-change and factory reset scopes described above without using cache deletion as an app-update mechanism. |
+| src/components/LeaveDetailModal.tsx | LeaveDetailModal | Display balance breakdowns and records history for each leave category; read comp-off records from all recorded entries, disable apply button when comp-off balance is exhausted, and present a single clean action button in the footer without duplicate buttons in empty states. |
 | src/hooks/useAppUpdate.ts, src/sw.js and src/release.ts | useAppUpdate, approved-release worker flow, APP_VERSION | Offer fully downloaded updates for explicit approval, support Later/manual checks and offline reopening, and share the canonical package version with Settings/About. |
 
 The Comp Off Credits CSV field stores the original holiday date, holiday name and actual leave date for each binding. Date-free remarks are a display/export format; these internal dates remain necessary for accounting and expiry validation. Phone/profile data is not added to the leave-record CSV. The Excel timesheet is a monthly HR report, not a restorable app backup.

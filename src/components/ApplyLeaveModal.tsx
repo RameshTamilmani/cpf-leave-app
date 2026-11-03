@@ -59,7 +59,10 @@ export const ApplyLeaveModal: React.FC = () => {
   useEffect(() => {
     if (applyModalConfig.isOpen) {
       const original=applyModalConfig.editingRecord;
-      const selectedType = original?.type || applyModalConfig.initialType || 'AL';
+      let selectedType = original?.type || applyModalConfig.initialType || 'AL';
+      if ((selectedType === 'CO' || selectedType === 'CL') && !original && coAvailable <= 0) {
+        selectedType = 'AL';
+      }
       setType(selectedType);
 
       // Default to initial date or current date
@@ -295,6 +298,7 @@ export const ApplyLeaveModal: React.FC = () => {
   const isHalfDayMultiDay = Boolean(isMultiDay && daysToDeduct === 0.5);
   const isFormInvalid = Boolean(
     saving ||
+    (isCompOff && !editingRecord && coAvailable <= 0) ||
     !!compOffDurationError(requestRecord) ||
     quota.outsideCycle ||
     isDuplicate ||
@@ -312,6 +316,11 @@ export const ApplyLeaveModal: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if(saving)return;
+
+    if (isCompOff && !editingRecord && coAvailable <= 0) {
+      setValidationError('No Comp-off leaves available to apply. You can only apply when eligible Comp-Off credits are available.');
+      return;
+    }
 
     if(quota.outsideCycle){setValidationError('Some dates fall outside the configured leave-year window. Check the cycle dates in Settings.');return;}
     if (halfDayChoiceError) { setValidationError(halfDayChoiceError); return; }
@@ -486,12 +495,19 @@ export const ApplyLeaveModal: React.FC = () => {
 
               <button
                 type="button"
-                onClick={() => setType('CO')}
-                className={`py-2 px-3 rounded-xl flex flex-col items-center gap-1 border transition-all cursor-pointer ${
-                  type === 'CO'
-                    ? 'bg-leave-compoff-container text-leave-compoff-on-container border-leave-compoff font-semibold shadow-xs'
-                    : 'bg-surface-container-low text-on-surface-variant border-transparent hover:bg-surface-container'
+                disabled={coAvailable <= 0 && !editingRecord}
+                onClick={() => {
+                  if (coAvailable <= 0 && !editingRecord) return;
+                  setType('CO');
+                }}
+                className={`py-2 px-3 rounded-xl flex flex-col items-center gap-1 border transition-all ${
+                  coAvailable <= 0 && !editingRecord
+                    ? 'opacity-40 cursor-not-allowed bg-surface-container-low text-on-surface-variant border-transparent'
+                    : type === 'CO'
+                    ? 'bg-leave-compoff-container text-leave-compoff-on-container border-leave-compoff font-semibold shadow-xs cursor-pointer'
+                    : 'bg-surface-container-low text-on-surface-variant border-transparent hover:bg-surface-container cursor-pointer'
                 }`}
+                title={coAvailable <= 0 && !editingRecord ? 'No Comp-off leaves available to apply' : undefined}
               >
                 <span className="material-symbols-outlined text-[20px] text-leave-compoff">update</span>
                 <span className="font-label-sm text-label-sm">Comp-Off</span>

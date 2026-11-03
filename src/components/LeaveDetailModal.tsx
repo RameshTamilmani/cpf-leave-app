@@ -32,10 +32,12 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
   onAddSpecialHoliday
 }) => {
   const {
-    cycleRecords: records,
+    records: allRecords,
+    cycleRecords,
     alAvailable,
     slAvailable,
     coAvailable,
+    coUsed: contextCoUsed,
     alLOP,
     slLOP,
     totalLOP,
@@ -62,17 +64,21 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
   let lopItems: LOPRecordItem[] = [];
   let isSpecialList = false;
 
-  const alUsed = records
+  const alUsed = cycleRecords
     .filter((r) => r.type === 'AL')
     .reduce((sum, r) => sum + (Number(r.days) || 0), 0);
 
-  const slUsed = records
+  const slUsed = cycleRecords
     .filter((r) => r.type === 'SL')
     .reduce((sum, r) => sum + (Number(r.days) || 0), 0);
 
-  const coUsed = records
+  // Comp-off leave history includes all logged Comp-Off records (types 'CO' and 'CL')
+  const compOffRecords = allRecords
     .filter((r) => r.type === 'CO' || r.type === 'CL')
-    .reduce((sum, r) => sum + (Number(r.days) || 0), 0);
+    .sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+  const totalCompOffApplied = compOffRecords.reduce((sum, r) => sum + (Number(r.days) || 0), 0);
+  const displayCoUsed = typeof contextCoUsed === 'number' && contextCoUsed > 0 ? contextCoUsed : totalCompOffApplied;
 
   if (category === 'AL') {
     title = 'Annual Leave Records';
@@ -81,7 +87,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
     subtitle = `${Number.isInteger(alUsed) ? alUsed : alUsed.toFixed(1)} / ${settings.alEntitlement} Days Applied (${alAvailable} Available)`;
     emptyTitle = 'No Annual Leave records';
     emptyDescription = 'You have not logged any Annual Leave entries yet.';
-    filteredRecords = records
+    filteredRecords = cycleRecords
       .filter((r) => r.type === 'AL')
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
   } else if (category === 'SL') {
@@ -91,19 +97,17 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
     subtitle = `${Number.isInteger(slUsed) ? slUsed : slUsed.toFixed(1)} / ${settings.slEntitlement} Days Applied (${slAvailable} Available)`;
     emptyTitle = 'No Sick Leave records';
     emptyDescription = 'You have not logged any Sick Leave entries yet.';
-    filteredRecords = records
+    filteredRecords = cycleRecords
       .filter((r) => r.type === 'SL')
       .sort((a, b) => b.startDate.localeCompare(a.startDate));
   } else if (category === 'CO') {
     title = 'Comp-Off Leave Records';
     icon = 'update';
     containerClass = 'bg-leave-compoff-container text-leave-compoff-on-container';
-    subtitle = `${Number.isInteger(coUsed) ? coUsed : coUsed.toFixed(1)} Days Applied (${coAvailable} Days Available)`;
+    subtitle = `${Number.isInteger(displayCoUsed) ? displayCoUsed : displayCoUsed.toFixed(1)} Day${displayCoUsed === 1 ? '' : 's'} Applied (${Number.isInteger(coAvailable) ? coAvailable : coAvailable.toFixed(1)} Days Available)`;
     emptyTitle = 'No Comp-Off leave records';
     emptyDescription = 'You have not logged any Comp-Off leave entries yet.';
-    filteredRecords = records
-      .filter((r) => r.type === 'CO' || r.type === 'CL')
-      .sort((a, b) => b.startDate.localeCompare(a.startDate));
+    filteredRecords = compOffRecords;
   } else if (category === 'LOP') {
     title = 'Loss of Pay (LOP) Records';
     containerClass = 'bg-rose-100 text-rose-800 border border-rose-200';
@@ -115,7 +119,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
 
     // STRICT USER REQUIREMENT: Show ONLY the latest dates that fall under LOP; don't display all leaves!
     // 1. Process AL chronologically
-    const alRecordsAsc = records
+    const alRecordsAsc = cycleRecords
       .filter((r) => r.type === 'AL')
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
     let alRunningTotal = 0;
@@ -133,7 +137,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
     }
 
     // 2. Process SL chronologically
-    const slRecordsAsc = records
+    const slRecordsAsc = cycleRecords
       .filter((r) => r.type === 'SL')
       .sort((a, b) => a.startDate.localeCompare(b.startDate));
     let slRunningTotal = 0;
@@ -228,19 +232,6 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                 <p className="font-title-sm text-title-sm font-semibold text-on-surface">{emptyTitle}</p>
                 <p className="font-body-sm text-body-sm text-on-surface-variant mt-1">{emptyDescription}</p>
               </div>
-              {onApplyLeave && category !== 'SPECIAL' && category !== 'LOP' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onApplyLeave();
-                  }}
-                  className="mt-2 px-4 py-2 rounded-full bg-primary text-on-primary font-label-md text-label-md font-semibold hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-xs"
-                >
-                  + Apply Leave
-                </button>
-              )}
-
             </div>
           ) : isSpecialList ? (
             /* Special Holidays List */
@@ -364,6 +355,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                             {formatDateDDMMYYYY(r.startDate)}
                             {r.startDate !== r.endDate ? ` to ${formatDateDDMMYYYY(r.endDate)}` : ''}
                             {' '}• {Number(r.days).toFixed(1)} Day{Number(r.days) !== 1 ? 's' : ''}
+                            {compOffReason(r) && <span className="block mt-1 text-xs text-on-surface-variant">Comp-Off: {compOffReason(r)}</span>}
                             {halfDaySummary(r) && <span className="block mt-1 text-xs text-primary">{halfDaySummary(r)}</span>}
                           </p>
                         </div>
@@ -412,6 +404,25 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                 className="px-3.5 py-1.5 rounded-full bg-primary text-on-primary font-label-md text-xs font-semibold hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-2xs"
               >
                 + Add Special Holiday
+              </button>
+            )}
+            {category !== 'SPECIAL' && category !== 'LOP' && onApplyLeave && (
+              <button
+                type="button"
+                disabled={category === 'CO' && coAvailable <= 0}
+                onClick={() => {
+                  if (category === 'CO' && coAvailable <= 0) return;
+                  onClose();
+                  onApplyLeave();
+                }}
+                className={`px-3.5 py-1.5 rounded-full font-label-md text-xs font-semibold transition-all shadow-2xs ${
+                  category === 'CO' && coAvailable <= 0
+                    ? 'bg-surface-container text-on-surface-variant/40 cursor-not-allowed opacity-60'
+                    : 'bg-primary text-on-primary hover:opacity-95 active:scale-95 cursor-pointer'
+                }`}
+                title={category === 'CO' && coAvailable <= 0 ? 'No Comp-off leaves available to apply' : undefined}
+              >
+                + Apply Leave
               </button>
             )}
             <button

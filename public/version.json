@@ -1,29 +1,29 @@
 {
   "version": "1.0.0",
-  "releaseDate": "2026-10-27",
+  "releaseDate": "2026-11-03",
   "highlights": [
     {
-      "title": "Timesheet in Home",
-      "description": "Open Timesheet in Quick Actions, choose a month and year, then export your Excel file.",
-      "icon": "table_view",
-      "color": "blue"
-    },
-    {
-      "title": "Edit saved leave",
-      "description": "Use Edit in History to change your leave. Dates, half days and Comp-Off credits are checked before saving.",
-      "icon": "edit",
+      "title": "Comp-Off History",
+      "description": "View all logged Comp-Off records directly in the Comp-Off details popup.",
+      "icon": "history",
       "color": "emerald"
     },
     {
-      "title": "Easier date selection",
-      "description": "Choosing a Start Date also fills End Date. You can still change End Date separately.",
-      "icon": "date_range",
+      "title": "Single Apply Button",
+      "description": "Removed duplicate buttons from details popup in favor of a single footer action.",
+      "icon": "smart_button",
+      "color": "blue"
+    },
+    {
+      "title": "Smart Leave Controls",
+      "description": "Apply Comp-Off is disabled automatically when no comp-off balance is available.",
+      "icon": "check_circle",
       "color": "amber"
     }
   ],
-  "releaseNotes": "Timesheet export moved from Settings to Home Quick Actions with a month/year popup. Saved leave can be edited from History with validation. Choosing Start Date automatically fills End Date, which remains independently editable.",
+  "releaseNotes": "Comp-off leave records now display full history in the details screen. Removed duplicate action buttons from empty states and disabled apply leave when no comp-off balance remains.",
   "notesReview": {
-    "sourceHash": "3311333b6da9984784ea478860869210ff08c5bf0e0af2efc47b4f7d3cae77d0",
-    "notesHash": "18894353eae9ccee60034f7c908f64bc8455ded0523aad469e6109530dc882c2"
+    "sourceHash": "dfacdc07b6e81d7108042bb22f8dd45ea05c005f5135b5f888270a2d9c6b6f20",
+    "notesHash": "07b572f9fe497108653100e0bbdb2ab4e47f31056d5a9a5e862ba2671e871683"
   }
 }

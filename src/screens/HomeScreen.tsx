@@ -350,9 +350,12 @@ export const HomeScreen: React.FC = () => {
           isOpen={Boolean(activeDetailCategory)}
           category={activeDetailCategory}
           onClose={() => setActiveDetailCategory(null)}
-          onApplyLeave={() => openApplyModal({
-            initialType: activeDetailCategory === 'SL' ? 'SL' : activeDetailCategory === 'CO' ? 'CO' : 'AL'
-          })}
+          onApplyLeave={() => {
+            if (activeDetailCategory === 'CO' && coAvailable <= 0) return;
+            openApplyModal({
+              initialType: activeDetailCategory === 'SL' ? 'SL' : activeDetailCategory === 'CO' ? 'CO' : 'AL'
+            });
+          }}
           onAddSpecialHoliday={() => setIsAddSpecialHolidayOpen(true)}
         />
       )}

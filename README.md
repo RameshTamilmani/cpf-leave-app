@@ -2,13 +2,13 @@
 
 CutiSG (“Cuti” means leave) is a personal leave and Singapore public holiday tracker. It is an installable Progressive Web App (PWA), not an Android APK/AAB. Its fixed allocations and Comp-Off rules are app defaults; confirm your employer's policy. It does not approve leave requests or certify legal entitlement.
 
-Documentation reviewed against the implementation on 27 October 2026. See [Policy and Validation Guide](POLICY_AND_VALIDATION_GUIDE.md) for calculation and backup rules, and [Deployment Guide](DEPLOYMENT.md) for release checks.
+Documentation reviewed against the implementation on 3 November 2026. See [Policy and Validation Guide](POLICY_AND_VALIDATION_GUIDE.md) for calculation and backup rules, and [Deployment Guide](DEPLOYMENT.md) for release checks.
 
 ## Current Features
 
 - Mandatory profile setup: full name (40 characters), numeric Employee ID (12 digits), uppercase department (25 characters), a valid non-future joining date, and Contact Number (7–15 digits). A locally uploaded/cropped photo is optional (8 MiB file limit).
 - Profile photo ring, verification tick and Employee ID badge use green under one year, blue from the first through the second anniversary, and gold afterward. Joined and Experience labels use teal.
-- Annual and Sick Leave default to 12 days each per configured leave year. Home balance cards open details; Apply Leave creates a record. Annual, Sick and Comp-Off category colors are blue, purple and green; Loss of Pay uses a crossed-rupee icon, and Special Holidays uses purple.
+- Annual and Sick Leave default to 12 days each per configured leave year. Home balance cards open details popup with complete record history and category breakdowns; Apply Leave creates a record. When no Comp-Off credits remain, the apply action is disabled with clear feedback. Duplicate buttons are omitted in empty states in favor of a single footer action. Annual, Sick and Comp-Off category colors are blue, purple and green; Loss of Pay uses a crossed-rupee icon, and Special Holidays uses purple.
 - Annual and Sick Leave support full or half days, including a selected working date and AM/PM for a multi-day half-day adjustment. Complementary AM and PM bookings on one date are allowed; overlapping sessions are blocked.
 - Monthly Calendar shows all sessions and a month summary of holidays and leave. Ordinary weekend leave is omitted from the summary, while weekend public holidays remain visible. Weekend cells have a muted distinction. History and Calendar use the same effective Planned/Taken status.
 - **Home → Quick Actions → Timesheet** opens a month/year popup and fills the selected calendar month in the original HR workbook. Contact Number is saved with Employee Profile, including initial setup, and never displayed on Home. Defaults: CPF, Chennai, Sujatha Sambavamurthy, 9-hour weekdays, Singapore holidays and blank weekends. Future dates include recorded leave or normal hours. Half days with AM/PM and specific Comp-Off reasons are included; HR formulas, formatting, logo and protection are preserved. This is a logging export based on the schedule and recorded leave, not an attendance clock.
