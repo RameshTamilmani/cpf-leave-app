@@ -5,7 +5,7 @@ export const FloatingApplyButton: React.FC = () => {
   const { openApplyModal } = useLeave();
 
   return (
-    <aside className="fixed bottom-24 right-4 z-30 pointer-events-auto">
+    <aside className="md:hidden fixed bottom-24 right-4 z-30 pointer-events-auto">
       <button
         onClick={() => openApplyModal({ initialType: 'AL', initialStatus: 'planned' })}
         aria-label="Apply Leave"

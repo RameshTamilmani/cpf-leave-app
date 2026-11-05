@@ -19,7 +19,7 @@ export const CompOffModal: React.FC = () => {
   const number = (value: number) => Number.isInteger(value) ? String(value) : value.toFixed(1);
   return (
     <div role="dialog" aria-modal="true" aria-labelledby="compoff-ledger-title" className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4">
-      <div className="w-full max-w-lg max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-surface-card shadow-2xl border border-surface-container flex flex-col overflow-hidden">
+      <div className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl max-h-[88dvh] rounded-t-3xl sm:rounded-2xl bg-surface-card shadow-2xl border border-surface-container flex flex-col overflow-hidden">
         <header className="shrink-0 flex items-center justify-between gap-3 px-5 py-4 border-b border-surface-container bg-surface-container-low">
           <div className="min-w-0">
             <h2 id="compoff-ledger-title" className="text-base font-bold text-on-surface">Comp-Off Ledger</h2>

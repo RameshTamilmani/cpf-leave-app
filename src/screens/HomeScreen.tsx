@@ -40,8 +40,8 @@ export const HomeScreen: React.FC = () => {
   const [activeDetailCategory, setActiveDetailCategory] = useState<DetailCategory | null>(null);
   const coTotal = autoCompOffEarned + manualCompOffCredits;
 
-  // Next 4 strictly upcoming holidays (from current date onward)
-  const displayedUpcomingHolidays = upcomingHolidays.slice(0, 4);
+  // Show up to 8 upcoming holidays on desktop (first 4 on mobile)
+  const displayedUpcomingHolidays = upcomingHolidays.slice(0, 8);
 
   // Generate contextual notifications to surface celebrations & wishes
   const notifications = generateNotifications(
@@ -54,32 +54,36 @@ export const HomeScreen: React.FC = () => {
   const celebrationWish = notifications.find((n) => n.isCelebration);
 
   return (
-    <div className="flex flex-col w-full px-margin pb-6 gap-3 max-w-xl mx-auto">
+    <div className="flex flex-col w-full px-margin md:px-8 pb-6 gap-3 max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto">
       {accountingWarning && <p role="status" className="rounded-xl p-3 text-xs leading-5 bg-alert-warning/10 text-on-surface border border-alert-warning/25">{accountingWarning}</p>}
-      <EmployeeProfileCard settings={settings} today={todayDateStr} onEdit={() => setCurrentTab('settings')} />
 
-        {/* Home Screen Greeting Ribbon - Static, warm greeting (no popup modal) */}
-        {celebrationWish && (
-          <div className="p-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-primary-container/20 to-emerald-500/10 border border-amber-500/20 flex items-center gap-2 shadow-2xs">
-            <span className="text-base shrink-0">{celebrationWish.emoji || '🎉'}</span>
-            <div className="min-w-0 flex-1">
-              <span className="text-[12px] font-bold text-on-surface block leading-tight truncate">
-                {celebrationWish.title}
-              </span>
-              <span className="text-[10.5px] text-on-surface-variant block truncate">
-                {celebrationWish.subtitle}
-              </span>
+      <div className="flex flex-col md:grid md:grid-cols-12 md:gap-6 items-start">
+        {/* Left Column (Desktop): Profile, Balances, Quick Actions */}
+        <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-3 w-full">
+          <EmployeeProfileCard settings={settings} today={todayDateStr} onEdit={() => setCurrentTab('settings')} />
+
+          {/* Home Screen Greeting Ribbon - Mobile view (under profile card) */}
+          {celebrationWish && (
+            <div className="md:hidden p-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-primary-container/20 to-emerald-500/10 border border-amber-500/20 flex items-center gap-2 shadow-2xs">
+              <span className="text-base shrink-0">{celebrationWish.emoji || '🎉'}</span>
+              <div className="min-w-0 flex-1">
+                <span className="text-[12px] font-bold text-on-surface block leading-tight truncate">
+                  {celebrationWish.title}
+                </span>
+                <span className="text-[10.5px] text-on-surface-variant block truncate">
+                  {celebrationWish.subtitle}
+                </span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-      {/* 2. Leave Balance Cards (Clickable to view applied leaves list) */}
-      <section className="flex flex-col gap-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="section-heading">Leave Balances</h2>
-          <span className="text-[10.5px] text-on-surface-variant">Tap card to view details</span>
-        </div>
-        <div className="flex flex-col gap-2">
+          {/* 2. Leave Balance Cards (Clickable to view applied leaves list) */}
+          <section className="flex flex-col gap-2">
+            <div className="flex items-center justify-between px-1">
+              <h2 className="section-heading">Leave Balances</h2>
+              <span className="text-[10.5px] text-on-surface-variant">Tap card to view details</span>
+            </div>
+            <div className="flex flex-col gap-2">
           {/* Annual Leave Card */}
           <article
             onClick={() => setActiveDetailCategory('AL')}
@@ -219,7 +223,7 @@ export const HomeScreen: React.FC = () => {
         <div className="flex items-center justify-between px-1">
           <h2 className="section-heading">Quick Actions</h2>
         </div>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
           {/* Move to History Tab Button */}
           <button
             onClick={() => setCurrentTab('history')}
@@ -253,8 +257,24 @@ export const HomeScreen: React.FC = () => {
           </button>
         </div>
       </section>
+    </div>
 
-      {timesheetOpen && <TimesheetExportModal onClose={() => setTimesheetOpen(false)} />}
+    {/* Right Column (Desktop): Greeting & Upcoming Public Holidays */}
+    <div className="md:col-span-5 lg:col-span-4 flex flex-col gap-3 w-full mt-2 md:mt-0">
+      {/* Greeting Ribbon - Desktop view */}
+      {celebrationWish && (
+        <div className="hidden md:flex p-3 rounded-xl bg-gradient-to-r from-amber-500/10 via-primary-container/20 to-emerald-500/10 border border-amber-500/20 items-center gap-2.5 shadow-2xs">
+          <span className="text-xl shrink-0">{celebrationWish.emoji || '🎉'}</span>
+          <div className="min-w-0 flex-1">
+            <span className="text-xs font-bold text-on-surface block leading-tight truncate">
+              {celebrationWish.title}
+            </span>
+            <span className="text-[11px] text-on-surface-variant block truncate">
+              {celebrationWish.subtitle}
+            </span>
+          </div>
+        </div>
+      )}
 
       {/* 5. Upcoming Public Holidays */}
       <section className="flex flex-col gap-2 mt-0.5">
@@ -278,7 +298,7 @@ export const HomeScreen: React.FC = () => {
 
         {displayedUpcomingHolidays.length > 0 ? (
           <div className="flex flex-col gap-1.5">
-            {displayedUpcomingHolidays.map((holiday) => {
+            {displayedUpcomingHolidays.map((holiday, idx) => {
               const d = new Date(holiday.date + 'T00:00:00');
               const isSat = d.getDay() === 6;
 
@@ -298,7 +318,9 @@ export const HomeScreen: React.FC = () => {
                     setSelectedCalendarDate(holiday.date);
                     setIsHolidaysModalOpen(true);
                   }}
-                  className="bg-surface-container-lowest rounded-xl p-2 sm:p-2.5 shadow-2xs flex items-center justify-between transition-transform active:scale-[0.99] border border-surface-container hover:bg-surface-container-low cursor-pointer"
+                  className={`bg-surface-container-lowest rounded-xl p-2 sm:p-2.5 shadow-2xs flex items-center justify-between transition-transform active:scale-[0.99] border border-surface-container hover:bg-surface-container-low cursor-pointer ${
+                    idx >= 4 ? 'hidden md:flex' : ''
+                  }`}
                 >
                   <div className="flex items-center gap-2.5">
                     <div className="px-2 py-1 rounded-md bg-holiday-public-container text-holiday-public-on-container flex flex-col items-center justify-center shrink-0">
@@ -343,8 +365,12 @@ export const HomeScreen: React.FC = () => {
           </div>
         )}
       </section>
+    </div>
+  </div>
 
-      {/* Leave Detail Modal on Balance Card Click */}
+  {timesheetOpen && <TimesheetExportModal onClose={() => setTimesheetOpen(false)} />}
+
+  {/* Leave Detail Modal on Balance Card Click */}
       {activeDetailCategory && (
         <LeaveDetailModal
           isOpen={Boolean(activeDetailCategory)}

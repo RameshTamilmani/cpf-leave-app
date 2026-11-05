@@ -6,7 +6,7 @@ import { compOffReason } from '../utils/compOff';
 import React from 'react';
 import { useLeave } from '../context/LeaveContext';
 import { LeaveRecord, SpecialHoliday } from '../types/leave';
-import { formatDateDDMMYYYY } from '../data/singaporeHolidays2026';
+import { formatDateDDMMYYYY, getShortDayName } from '../data/singaporeHolidays2026';
 
 export type DetailCategory = 'AL' | 'SL' | 'CO' | 'LOP' | 'SPECIAL';
 
@@ -178,7 +178,7 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg bg-surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden border border-surface-container animate-in slide-in-from-bottom-6"
+        className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden border border-surface-container animate-in slide-in-from-bottom-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -247,8 +247,8 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                       <p className="font-title-sm text-title-sm text-on-surface font-semibold truncate">
                         {h.name}
                       </p>
-                      <p className="font-body-sm text-body-sm text-on-surface-variant text-[12px]">
-                        {formatDateDDMMYYYY(h.date)} ({h.dayOfWeek})
+                      <p className="text-xs text-on-surface-variant tabular-nums">
+                        {formatDateDDMMYYYY(h.date)} ({h.dayOfWeek.slice(0, 3)})
                         {h.isCompOffEligible ? ' • Comp-off Eligible' : ''}
                       </p>
                     </div>
@@ -281,10 +281,15 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
                           <p className="font-title-sm text-title-sm text-on-surface font-semibold truncate">
                             {r.title}
                           </p>
-                          <p className="font-body-sm text-body-sm text-on-surface-variant text-[12px]">
+                          <p className="text-xs text-on-surface-variant tabular-nums">
                             {formatDateDDMMYYYY(r.startDate)}
-                            {r.startDate !== r.endDate ? ` to ${formatDateDDMMYYYY(r.endDate)}` : ''}
-                            {' '}• {isAL ? 'Annual Leave' : 'Sick Leave'}
+                            {getShortDayName(r.startDate) ? ` (${getShortDayName(r.startDate)})` : ''}
+                            {r.startDate !== r.endDate
+                              ? ` – ${formatDateDDMMYYYY(r.endDate)}${
+                                  getShortDayName(r.endDate) ? ` (${getShortDayName(r.endDate)})` : ''
+                                }`
+                              : ''}
+                            {' '}• {isAL ? 'AL' : 'SL'}
                             {compOffReason(r)&&<span className="block mt-1 text-xs text-on-surface-variant">Comp-Off: {compOffReason(r)}</span>}
                             {halfDaySummary(r) && <span className="block mt-1 text-xs text-primary">{halfDaySummary(r)}</span>}
                           </p>
@@ -321,62 +326,136 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
             </div>
           ) : (
             /* Regular Leave Records List (AL, SL, CO) */
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-2">
               {filteredRecords.map((r) => {
                 const effStatus = getEffectiveStatus(r);
                 const isAL = r.type === 'AL';
                 const isSL = r.type === 'SL';
+                const shortCode = isAL ? 'AL' : isSL ? 'SL' : 'CO';
+                const daysNum = Number(r.days) || 0;
+                const formattedDays = Number.isInteger(daysNum)
+                  ? String(daysNum)
+                  : Number(daysNum.toFixed(1)).toString();
+                const startDay = getShortDayName(r.startDate);
+                const endDay = getShortDayName(r.endDate);
+                const coReason = compOffReason(r);
+                const halfSummary = halfDaySummary(r);
+                const rawTitle = (r.title || '').trim();
+                const lowerTitle = rawTitle.toLowerCase();
+                const customTitle =
+                  rawTitle &&
+                  lowerTitle !== 'annual leave' &&
+                  lowerTitle !== 'sick leave' &&
+                  lowerTitle !== 'comp-off' &&
+                  lowerTitle !== 'comp off' &&
+                  lowerTitle !== 'leave' &&
+                  (!coReason ||
+                    (lowerTitle !== coReason.toLowerCase() &&
+                      !coReason.toLowerCase().includes(lowerTitle)))
+                    ? rawTitle
+                    : '';
+                const rawNote = (r.notes || '').trim();
+                const extraNote =
+                  rawNote &&
+                  (!coReason || !rawNote.toLowerCase().includes(coReason.toLowerCase())) &&
+                  (!customTitle || rawNote.toLowerCase() !== customTitle.toLowerCase())
+                    ? rawNote
+                    : '';
 
                 return (
                   <div
                     key={r.id}
-                    className="p-3.5 rounded-xl bg-surface-container-low border border-surface-container flex flex-col gap-2 text-body-sm transition-all"
+                    className="p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-surface-container flex items-center justify-between gap-2.5 sm:gap-3 transition-colors"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
-                            isAL
-                              ? 'bg-leave-annual-container text-leave-annual-on-container'
-                              : isSL
-                              ? 'bg-leave-sick-container text-leave-sick-on-container'
-                              : 'bg-leave-compoff-container text-leave-compoff-on-container'
-                          }`}
-                        >
-                          <span className="material-symbols-outlined text-[18px]">
-                            {isAL ? 'beach_access' : isSL ? 'medical_services' : 'update'}
-                          </span>
-                        </div>
-                        <div className="min-w-0">
-                          <p className="font-title-sm text-title-sm text-on-surface font-semibold truncate">
-                            {r.title}
-                          </p>
-                          <p className="font-body-sm text-body-sm text-on-surface-variant text-[12px]">
-                            {formatDateDDMMYYYY(r.startDate)}
-                            {r.startDate !== r.endDate ? ` to ${formatDateDDMMYYYY(r.endDate)}` : ''}
-                            {' '}• {Number(r.days).toFixed(1)} Day{Number(r.days) !== 1 ? 's' : ''}
-                            {compOffReason(r) && <span className="block mt-1 text-xs text-on-surface-variant">Comp-Off: {compOffReason(r)}</span>}
-                            {halfDaySummary(r) && <span className="block mt-1 text-xs text-primary">{halfDaySummary(r)}</span>}
-                          </p>
-                        </div>
-                      </div>
-
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full font-label-sm text-[11px] font-semibold capitalize shrink-0 ${
-                          effStatus === 'taken'
-                            ? 'bg-surface-container text-on-surface'
-                            : 'bg-primary-container text-on-primary-fixed'
+                    <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                      <div
+                        className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 text-[11px] sm:text-xs font-extrabold tracking-wider uppercase border ${
+                          isAL
+                            ? 'bg-leave-annual-container text-leave-annual-on-container border-leave-annual/20'
+                            : isSL
+                            ? 'bg-leave-sick-container text-leave-sick-on-container border-leave-sick/20'
+                            : 'bg-leave-compoff-container text-leave-compoff-on-container border-leave-compoff/20'
                         }`}
                       >
-                        {effStatus}
-                      </span>
+                        {shortCode}
+                      </div>
+                      <div className="min-w-0 flex-1 flex flex-col">
+                        <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5">
+                          {r.startDate === r.endDate ? (
+                            <span className="text-xs sm:text-[13px] font-medium text-on-surface tabular-nums whitespace-nowrap">
+                              {formatDateDDMMYYYY(r.startDate)}
+                              {startDay && (
+                                <span className="text-[11px] sm:text-xs font-normal text-on-surface-variant ml-1">
+                                  ({startDay})
+                                </span>
+                              )}
+                            </span>
+                          ) : (
+                            <span className="text-xs sm:text-[13px] font-medium text-on-surface tabular-nums inline-flex flex-wrap items-center gap-x-1">
+                              <span className="whitespace-nowrap">
+                                {formatDateDDMMYYYY(r.startDate)}
+                                {startDay && (
+                                  <span className="text-[11px] sm:text-xs font-normal text-on-surface-variant ml-1">
+                                    ({startDay})
+                                  </span>
+                                )}
+                              </span>
+                              <span className="text-on-surface-variant/60" aria-hidden="true">
+                                –
+                              </span>
+                              <span className="whitespace-nowrap">
+                                {formatDateDDMMYYYY(r.endDate)}
+                                {endDay && (
+                                  <span className="text-[11px] sm:text-xs font-normal text-on-surface-variant ml-1">
+                                    ({endDay})
+                                  </span>
+                                )}
+                              </span>
+                            </span>
+                          )}
+                          <span className="text-[11px] sm:text-xs font-medium text-on-surface-variant tabular-nums whitespace-nowrap">
+                            • {formattedDays} day{daysNum !== 1 ? 's' : ''}
+                          </span>
+                          {customTitle && (
+                            <>
+                              <span className="text-on-surface-variant/40 text-xs" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="text-[11px] sm:text-xs font-medium text-on-surface-variant truncate">
+                                {customTitle}
+                              </span>
+                            </>
+                          )}
+                        </div>
+                        {halfSummary && (
+                          <span className="text-[11px] sm:text-xs text-primary font-medium mt-0.5">
+                            {halfSummary}
+                          </span>
+                        )}
+                        {coReason && (
+                          <span className="text-[11px] sm:text-xs text-on-surface-variant mt-0.5 truncate">
+                            Comp-Off: {coReason}
+                          </span>
+                        )}
+                        {extraNote && (
+                          <span className="text-[11px] sm:text-xs text-on-surface-variant/90 mt-0.5 truncate">
+                            {extraNote}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
-                    {r.notes && (
-                      <p className="text-[12px] text-on-surface-variant bg-surface-container-lowest px-2.5 py-1.5 rounded-lg border border-surface-container/60">
-                        {r.notes}
-                      </p>
-                    )}
+                    <span
+                      className={`text-[11px] sm:text-xs font-semibold capitalize shrink-0 whitespace-nowrap ${
+                        effStatus === 'planned'
+                          ? 'text-leave-annual'
+                          : effStatus === 'retroactive'
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-emerald-600 dark:text-emerald-400'
+                      }`}
+                    >
+                      {effStatus}
+                    </span>
                   </div>
                 );
               })}

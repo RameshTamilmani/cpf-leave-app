@@ -1,6 +1,6 @@
 # CutiSG Deployment and Verification
 
-Reviewed 3 November 2026. This project builds an installable web PWA, not an APK/AAB. Keep version **1.0.0** until a version change is requested.
+Reviewed 5 November 2026. This project builds an installable web PWA, not an APK/AAB. Keep version **1.0.0** until a version change is requested.
 
 ## Build Requirements
 
@@ -83,6 +83,9 @@ For a first migration from an old automatically updating worker, open online, cl
 - Export the chosen month before month-end. Confirm future booked leave is respected, unbooked working dates use 9 hours, Singapore holidays/weekends follow the documented rules and HR's original formulas remain intact.
 - Confirm the exact filename, for example Optimum India_Timesheet Oct 2026.xlsx, with Jan–Dec capitalization and the selected year. Verify the full September heading fits without trimming.
 - Confirm the blank HR template is in the production assets/precache and offline Excel export works after successful installation.
+- Confirm Desktop (`md:` / `lg:`) and Mobile (`< md`) responsive layouts: top navigation bar with inline tabs and primary `Apply Leave` CTA on desktop vs. bottom navigation bar and floating `+ Apply Leave` button on mobile; single-row 3-column Quick Actions and 8 upcoming public holidays on desktop Home (4 on mobile); side-by-side Calendar grid and agenda on desktop; single-column vertical list for History records; Special Holidays placed below Leave Year Cycle in desktop Settings; and wide modal dialogs (`max-w-2xl` / `max-w-3xl`) without cramped wrapping.
+- Confirm Leave History and Leave Detail views display `AL`, `SL` and `CO` badges, segmented `All` / `AL` / `SL` / `CO` category filtering, compact `DD/MM/YYYY (Day)` dates (for example, `14/10/2026 (Wed)`), whole-day counts, non-duplicated Comp-Off captions, unboxed status labels, and unobstructed scrolling above the floating mobile `+ Apply Leave` button.
+- Confirm the Export Timesheet Month & Year picker expands inline inside the dialog and displays all 12 months (4×3 on desktop, 3×4 on mobile) and the 12-year selector without clipping or scrolling on both Desktop and Mobile.
 - Review and commit all intended source changes, new regression scripts, documentation and release metadata together. Include the blank template if it is not already tracked; exclude node_modules, dist and generated screenshots/workbook fixtures.
 
 Local checks validate the current checkout. CI runs its Node/OS matrix after push; the deployment log must show the new commit and the expected project root/build settings. Documentation-only changes do not require a new version or altered leave rules.

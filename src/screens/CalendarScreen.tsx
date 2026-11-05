@@ -38,7 +38,7 @@ export const CalendarScreen: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col w-full px-margin gap-4 pb-8 max-w-xl mx-auto">
+    <div className="flex flex-col w-full px-margin md:px-8 gap-4 pb-8 max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto">
       <div className="flex items-center justify-between gap-1 rounded-xl border border-surface-container bg-surface-container-lowest p-2 shadow-xs">
         <button type="button" aria-label="Previous Month" onClick={() => navigate(-1)} className="w-9 h-9 shrink-0 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-container cursor-pointer">
           <span aria-hidden="true" className="material-symbols-outlined text-[22px]">chevron_left</span>
@@ -50,7 +50,10 @@ export const CalendarScreen: React.FC = () => {
         </button>
       </div>
 
-      <section aria-label={monthTitle + ' calendar'} className="rounded-xl border border-surface-container bg-surface-container-lowest p-2 sm:p-3 shadow-xs">
+      <div className="flex flex-col md:grid md:grid-cols-12 md:gap-6 items-start">
+        {/* Left Column: Calendar Grid */}
+        <div className="w-full md:col-span-7 lg:col-span-8">
+          <section aria-label={monthTitle + ' calendar'} className="rounded-xl border border-surface-container bg-surface-container-lowest p-2 sm:p-3 shadow-xs">
         <div className="grid grid-cols-7 gap-1 text-center mb-2">
           {weekdays.map((day, index) => <span key={day} className={`text-[11px] sm:text-xs font-semibold ${index > 4 ? 'text-weekend-header font-bold' : 'text-on-surface-variant'}`}>{day}</span>)}
         </div>
@@ -85,7 +88,10 @@ export const CalendarScreen: React.FC = () => {
           })}
         </div>
       </section>
+    </div>
 
+    {/* Right Column: Month's Agenda / Holidays & Leave History */}
+    <div className="w-full md:col-span-5 lg:col-span-4 mt-4 md:mt-0">
       <section aria-label="Monthly holidays and leave history" className="rounded-xl border border-surface-container bg-surface-container-lowest shadow-xs overflow-hidden">
         <div className="p-3 sm:p-4 border-b border-surface-container">
           <h2 className="text-sm sm:text-base font-bold text-on-surface">Holidays &amp; Leave History</h2>
@@ -120,5 +126,7 @@ export const CalendarScreen: React.FC = () => {
         )}
       </section>
     </div>
+  </div>
+</div>
   );
 };

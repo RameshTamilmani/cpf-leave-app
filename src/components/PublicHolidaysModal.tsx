@@ -25,7 +25,7 @@ export const PublicHolidaysModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs sm:p-4">
-      <div role="dialog" aria-modal="true" aria-labelledby="public-holidays-title" className="w-full max-w-lg bg-surface-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90dvh] min-h-0 overflow-hidden border border-surface-container">
+      <div role="dialog" aria-modal="true" aria-labelledby="public-holidays-title" className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[90dvh] min-h-0 overflow-hidden border border-surface-container">
         <header className="flex items-start gap-3 px-4 sm:px-5 pt-5 pb-4 shrink-0">
           <div className="w-10 h-10 rounded-xl bg-holiday-public-container text-holiday-public-on-container flex items-center justify-center shrink-0">
             <span aria-hidden="true" className="material-symbols-outlined text-[22px]">calendar_month</span>

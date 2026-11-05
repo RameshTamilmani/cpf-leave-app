@@ -651,6 +651,17 @@ export function formatDateDDMMYYYY(dateStr: string): string {
   return trimmed;
 }
 
+const SHORT_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
+
+// Format short day name (e.g. "Mon", "Tue") using pure Gregorian UTC calendar math
+export function getShortDayName(dateStr: string): string {
+  const iso = parseDDMMYYYYToISO(dateStr);
+  if (!iso) return '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const utcDay = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return SHORT_WEEKDAYS[utcDay] ?? '';
+}
+
 // Parse DD/MM/YYYY or DD-MM-YYYY or YYYY-MM-DD to ISO YYYY-MM-DD string
 // Returns empty string if incomplete or invalid (never returns fragments like "2")
 export function parseDDMMYYYYToISO(dateStr: string): string {

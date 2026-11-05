@@ -142,7 +142,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
   const activeYearSpan = `${cycleStartDateStr.slice(0, 4)}–${cycleEndDateStr.slice(0, 4)}`;
 
   return (
-    <div className="flex flex-col w-full px-margin space-y-space-md max-w-xl mx-auto pb-8">
+    <div className="flex flex-col w-full px-margin md:px-8 space-y-space-md max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto pb-8">
       {pendingRestore && <div role="dialog" aria-modal="true" aria-labelledby="restore-title" className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-2xl bg-surface-card border border-surface-container p-5 space-y-4 shadow-2xl">
           <h2 id="restore-title" className="text-base font-bold text-on-surface">Replace Leave Records?</h2>
@@ -160,8 +160,11 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
         </div>
       </div>}
 
-      {/* 1. Employee Profile & Identity Configuration */}
-      <section className="space-y-space-xs">
+      <div className="flex flex-col md:grid md:grid-cols-12 md:gap-6 items-start space-y-space-md md:space-y-0">
+        {/* Left Column: Profile & Leave Year Cycle */}
+        <div className="md:col-span-6 flex flex-col gap-space-md w-full">
+          {/* 1. Employee Profile & Identity Configuration */}
+          <section className="space-y-space-xs">
         <div className="px-1 flex items-center justify-between">
           <h2 className="section-heading">
             Employee Profile
@@ -467,7 +470,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
           )}
         </div>
       </section>
+    </div>
 
+    {/* Right Column: Appearance & Theme, Data Management, App Updates & About */}
+    <div className="md:col-span-6 flex flex-col gap-space-md w-full">
       {/* 5. Appearance & Theme */}
       <section className="space-y-space-xs">
         <div className="px-1 flex items-center justify-between">
@@ -741,8 +747,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
           <span className="material-symbols-outlined text-on-surface-variant text-[22px]">chevron_right</span>
         </button>
       </section>
+    </div>
+  </div>
 
-      {/* About Modal */}
+  {/* About Modal */}
       <AboutModal
         isOpen={isAboutModalOpen}
         onClose={() => setIsAboutModalOpen(false)}

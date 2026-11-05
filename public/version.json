@@ -1,29 +1,29 @@
 {
   "version": "1.0.0",
-  "releaseDate": "2026-11-03",
+  "releaseDate": "2026-11-05",
   "highlights": [
     {
-      "title": "Comp-Off History",
-      "description": "View all logged Comp-Off records directly in the Comp-Off details popup.",
-      "icon": "history",
-      "color": "emerald"
-    },
-    {
-      "title": "Single Apply Button",
-      "description": "Removed duplicate buttons from details popup in favor of a single footer action.",
-      "icon": "smart_button",
+      "title": "Timesheet Month & Year Picker",
+      "description": "Inline Month & Year selector in Export Timesheet expands naturally on Desktop and Mobile with zero clipping or scrolling.",
+      "icon": "calendar_month",
       "color": "blue"
     },
     {
-      "title": "Smart Leave Controls",
-      "description": "Apply Comp-Off is disabled automatically when no comp-off balance is available.",
-      "icon": "check_circle",
+      "title": "Clean Leave History (AL, SL, CO)",
+      "description": "Compact AL, SL and CO badges, compact dates with weekday labels, segmented filter, and single-row leave entries.",
+      "icon": "laptop_mac",
+      "color": "emerald"
+    },
+    {
+      "title": "Settings & Wide Dialogs",
+      "description": "Moved Special Holidays beneath Leave Year Cycle for balanced desktop columns and widened pop-up dialogs for clearer reading.",
+      "icon": "settings",
       "color": "amber"
     }
   ],
-  "releaseNotes": "Comp-off leave records now display full history in the details screen. Removed duplicate action buttons from empty states and disabled apply leave when no comp-off balance remains.",
+  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, inline Timesheet picker, and wider modal dialogs.",
   "notesReview": {
-    "sourceHash": "dfacdc07b6e81d7108042bb22f8dd45ea05c005f5135b5f888270a2d9c6b6f20",
-    "notesHash": "07b572f9fe497108653100e0bbdb2ab4e47f31056d5a9a5e862ba2671e871683"
+    "sourceHash": "d017587b2f09a55fcc46457fd408a5fcff9f9f86af7736591d4436d44e149c12",
+    "notesHash": "6e5bc602e32b633bb0d7fa2c66acdd5d4b257552966c71e847aa61dd8ea643cb"
   }
 }

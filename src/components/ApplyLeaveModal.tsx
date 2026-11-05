@@ -434,7 +434,7 @@ export const ApplyLeaveModal: React.FC = () => {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4">
       <div
-        className="w-full max-w-lg bg-surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom-6 border border-surface-container"
+        className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-y-auto animate-in slide-in-from-bottom-6 border border-surface-container"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header Handle */}

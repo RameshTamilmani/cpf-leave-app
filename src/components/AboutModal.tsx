@@ -21,7 +21,7 @@ export const AboutModal: React.FC<AboutModalProps> = ({ isOpen, onClose }) => {
         role="dialog"
         aria-modal="true"
         aria-labelledby="about-cutisg-title"
-        className="w-full max-w-md bg-surface-card rounded-2xl shadow-2xl p-5 border border-surface-container flex flex-col gap-4 max-h-[85vh] overflow-y-auto"
+        className="w-full max-w-md md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-2xl shadow-2xl p-6 sm:p-7 border border-surface-container flex flex-col gap-4 max-h-[85vh] overflow-y-auto"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-surface-container pb-3">

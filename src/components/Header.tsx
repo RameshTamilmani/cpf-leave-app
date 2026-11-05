@@ -5,7 +5,9 @@ import { usePWAInstall } from '../hooks/usePWAInstall';
 export const Header: React.FC = () => {
   const {
     settings,
-    setCurrentTab
+    currentTab,
+    setCurrentTab,
+    openApplyModal
   } = useLeave();
 
   const { isInstalled, isIOS, isAndroid, openGuide, install } = usePWAInstall();
@@ -18,9 +20,16 @@ export const Header: React.FC = () => {
     }
   };
 
+  const navTabs: Array<{ id: 'home' | 'calendar' | 'history' | 'settings'; label: string; icon: string }> = [
+    { id: 'home', label: 'Home', icon: 'home' },
+    { id: 'calendar', label: 'Calendar', icon: 'calendar_month' },
+    { id: 'history', label: 'History', icon: 'history' },
+    { id: 'settings', label: 'Settings', icon: 'settings' }
+  ];
+
   return (
-    <header className="fixed top-0 w-full z-40 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
-      <div className="w-full h-16 flex items-center justify-between px-margin max-w-xl mx-auto">
+    <header className="fixed top-0 w-full z-40 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] border-b border-surface-container/50">
+      <div className="w-full h-16 flex items-center justify-between px-margin md:px-8 max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto">
         {/* App Title & Header Actions */}
         <div className="flex items-center gap-space-sm cursor-pointer" onClick={() => setCurrentTab('home')}>
           <img
@@ -33,7 +42,41 @@ export const Header: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-space-xs">
+        {/* Desktop Navigation Bar (Visible on md and above) */}
+        <nav aria-label="Desktop Navigation" className="hidden md:flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-full border border-surface-container">
+          {navTabs.map((tab) => {
+            const isActive = currentTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCurrentTab(tab.id)}
+                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-primary text-on-primary shadow-2xs font-bold'
+                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[17px]">
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          {/* Desktop Primary Action: Apply Leave */}
+          <button
+            type="button"
+            onClick={() => openApplyModal({ initialType: 'AL', initialStatus: 'planned' })}
+            className="hidden md:flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-primary hover:opacity-95 active:scale-95 text-on-primary text-xs font-bold transition-all shadow-xs cursor-pointer mr-1"
+          >
+            <span className="material-symbols-outlined text-[17px]">add</span>
+            <span>Apply Leave</span>
+          </button>
+
           {/* Suggest Install on Home Screen (ONLY shown when accessing via URL; hidden once installed) */}
           {!isInstalled && (
             <button
@@ -51,7 +94,6 @@ export const Header: React.FC = () => {
               </span>
             </button>
           )}
-
 
           <button
             onClick={() => setCurrentTab('settings')}

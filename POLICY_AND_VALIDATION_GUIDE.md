@@ -1,6 +1,6 @@
 # CutiSG Policy and Validation Guide
 
-Implementation reference, reviewed 3 November 2026. Version baseline: 1.0.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
+Implementation reference, reviewed 5 November 2026. Version baseline: 1.0.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
 
 ## 1. Profile and Display
 
@@ -32,7 +32,9 @@ For a multi-day half-day adjustment, choose the exact working date and AM or PM.
 
 Overlap checking compares working dates and sessions across leave categories. AM plus PM on the same date is allowed; another AM, another PM or a full day intersecting either is blocked. Duplicate/overlapping rows within an incoming CSV are rejected.
 
-Stored statuses are planned, taken and retroactive. A planned record displays Taken once its start date arrives, consistently in Calendar, History and details. This is a date-based display status, not an external approval. Legacy CL leave type is preserved and shown as Comp Off.
+Stored statuses are planned, taken and retroactive. A planned record displays Taken once its start date arrives, consistently in Calendar, History and details. This is a date-based display status, not an external approval. Legacy CL leave type is preserved and shown as CO.
+
+History and Leave Detail views display categories with short AL, SL and CO badges, compact DD/MM/YYYY dates paired with short weekday labels (for example, 14/10/2026 (Wed)), whole-day counts, unboxed status typography, and non-duplicated Comp-Off captions and remarks. History includes a segmented All / AL / SL / CO filter bar, tabular summary counters, and mobile bottom clearance above the floating Apply Leave action.
 
 ## 4. Comp-Off Credits
 
@@ -91,7 +93,7 @@ Reset Leave Records is disabled when history is empty. It clears leave history a
 
 ## 8. HR Timesheet Export
 
-Employee Profile contains the required Contact Number alongside ID, name, department and joining date. Home → Quick Actions → Timesheet opens a popup with the labelled month/year selector, a themed calendar button matching the other date fields, and Export Timesheet. Company/manager and schedule explanation lines are omitted; the exporter reads the saved profile contact. The number is never displayed on Home. CPF, Chennai and Sujatha Sambavamurthy are built-in defaults. Employee ID/name come from the saved profile.
+Employee Profile contains the required Contact Number alongside ID, name, department and joining date. Home → Quick Actions → Timesheet opens a dialog with a labelled month/year input (`<input type="month">`) and themed calendar button that expands an inline, non-scrolling Month & Year selector (4×3 month grid on desktop, 3×4 on mobile, 12-year selector grid, `Current Month` shortcut and `Done` control) directly inside the modal without clipping, plus Export Timesheet. Company/manager and schedule explanation lines are omitted; the exporter reads the saved profile contact. The number is never displayed on Home. CPF, Chennai and Sujatha Sambavamurthy are built-in defaults. Employee ID/name come from the saved profile.
 
 Downloads use Optimum India_Timesheet XXX YYYY.xlsx, where XXX is the selected English three-letter month (Jan–Dec) and YYYY is the selected year, for example Optimum India_Timesheet Oct 2026.xlsx. The employee ID is not included in the filename.
 
@@ -132,12 +134,16 @@ This table links the current specification to the functions changed or used by t
 | src/utils/timesheetRows.ts | buildTimesheet | Fill the whole selected month using Singapore holidays, blank weekends, 9-hour weekdays, booked leave, 4.5-hour half days and deduplicated Comp-Off remarks; retain HR's hours/leave-day counting convention. |
 | src/utils/timesheetExport.ts | fillTimesheet | Populate the original workbook, update valid calendar rows and cached formula results, validate monthly credit funding, fit the title font to D6:G7 and wrap long inputs while preserving original workbook features. |
 | src/utils/timesheetExport.ts | exportTimesheet | Fetch the bundled/offline-cached template and download Optimum India_Timesheet XXX YYYY.xlsx using the selected month/year, with no employee ID in the filename. |
-| src/components/TimesheetExportModal.tsx | TimesheetExportModal, openMonthPicker, download | Provide the themed calendar button (native month picker with focus fallback), the month selector and direct export button, read the saved profile phone, prevent repeated clicks while exporting and show any export warning. The picker appears only after clicking Timesheet in Home Quick Actions; there is no contact input in this popup. |
+| src/components/TimesheetExportModal.tsx | TimesheetExportModal, openMonthPicker, download | Render the labelled `<input type="month">`, themed calendar button and inline expandable Month & Year picker (4×3 month grid on desktop, 3×4 on mobile, 12-year selector grid, `Current Month` shortcut, iframe-safe `showPicker` hook support and zero-scroll layout), read the saved profile phone, prevent repeated clicks while exporting and show any export warning. The picker appears only after clicking Timesheet in Home Quick Actions; there is no contact input in this popup. |
 | src/utils/calendarEntries.ts and src/utils/leaveAccounting.ts | getMonthEntries, effectiveStatus | Show all monthly working-date sessions, retain weekend public holidays and use the same date-based Planned/Taken display status in Calendar, History and details. |
 | src/utils/officialHolidays.ts and src/hooks/useOfficialHolidays.ts | parseOfficialHolidays, mergeHolidaySources, useOfficialHolidays | Validate official holiday rows, merge/replace date sources, deduplicate special holidays and retain saved/built-in offline fallback. |
 | src/hooks/useModalScrollLock.ts | useModalScrollLock, lockPageScroll | Lock background movement while preserving internal scrolling, nested dialog locks and the page position after closing. |
 | src/context/LeaveContext.tsx | resetAllData, resetCycleWithWarningConfirm, resetEntireAppToDefaults | Implement the separate record, cycle-change and factory reset scopes described above without using cache deletion as an app-update mechanism. |
-| src/components/LeaveDetailModal.tsx | LeaveDetailModal | Display balance breakdowns and records history for each leave category; read comp-off records from all recorded entries, disable apply button when comp-off balance is exhausted, and present a single clean action button in the footer without duplicate buttons in empty states. |
+| src/data/singaporeHolidays2026.ts | formatDateDDMMYYYY, parseDDMMYYYYToISO, getShortDayName, calculateExperience | Bundle Singapore public holiday schedules, format/validate DD/MM/YYYY and ISO dates, compute timezone-safe short weekday names (Mon–Sun) via UTC calendar math, and format employee tenure. |
+| src/components/LeaveDetailModal.tsx | LeaveDetailModal | Display balance breakdowns and records history (`AL`, `SL`, `CO` badges, compact `DD/MM/YYYY (Day)` dates, and clean day counts) for each leave category in a wide desktop dialog; read comp-off records from all recorded entries, disable apply button when comp-off balance is exhausted, and present a single clean action button in the footer without duplicate buttons in empty states. |
+| src/components/Header.tsx, src/components/BottomNav.tsx, src/components/FloatingApplyButton.tsx | Header, BottomNav, FloatingApplyButton | Provide top-bar tab navigation and primary Apply Leave CTA on desktop/tablet (`md:` and up) while keeping bottom navigation and floating apply action on mobile (`< md`). |
+| src/screens/HomeScreen.tsx, src/screens/CalendarScreen.tsx, src/screens/HistoryScreen.tsx, src/screens/SettingsScreen.tsx | HomeScreen, CalendarScreen, HistoryScreen, SettingsScreen | Render the responsive 12-column desktop Home dashboard (single-row 3-column Quick Actions and up to 8 upcoming holidays vs. 4 on mobile), side-by-side Calendar grid and agenda, vertical single-column History list (`AL`/`SL`/`CO` segmented filter, monogram badges, compact dates with short weekday labels, unboxed status text, and mobile bottom clearance), and balanced 2-column Settings layout with Special Holidays beneath Leave Year Cycle. |
+| src/components/AboutModal.tsx, src/components/PublicHolidaysModal.tsx, src/components/CompOffModal.tsx | AboutModal, PublicHolidaysModal, CompOffModal | Expand modal widths (`max-w-2xl` / `max-w-3xl`) on desktop/tablet viewports so explanations, holiday schedules and credit ledgers read without cramped line wrapping. |
 | src/hooks/useAppUpdate.ts, src/sw.js and src/release.ts | useAppUpdate, approved-release worker flow, APP_VERSION | Offer fully downloaded updates for explicit approval, support Later/manual checks and offline reopening, and share the canonical package version with Settings/About. |
 
 The Comp Off Credits CSV field stores the original holiday date, holiday name and actual leave date for each binding. Date-free remarks are a display/export format; these internal dates remain necessary for accounting and expiry validation. Phone/profile data is not added to the leave-record CSV. The Excel timesheet is a monthly HR report, not a restorable app backup.
@@ -148,7 +154,7 @@ The holiday-credit selector uses a themed dropdown with a clear arrow and focus 
 
 ## Leave Editing and Timesheet Access
 
-Home Quick Actions contains a Timesheet tile styled like the other actions. Clicking it opens an accessible, scroll-locked month/year popup defaulting to the current month. Export downloads the chosen month and closes the popup on success; errors remain visible for retry. Settings no longer contains timesheet controls.
+Home Quick Actions contains a Timesheet tile styled like the other actions (aligned in a single 3-column row on desktop and a 2-column grid on mobile). Clicking it opens an accessible, scroll-locked Export Timesheet dialog defaulting to the current month with an inline, zero-scroll Month & Year selector. Export downloads the chosen month and closes the popup on success; errors remain visible for retry. Settings no longer contains timesheet controls.
 
 History provides an Edit action for each saved record, opening the existing leave form with its category, dates, duration, half-day metadata, remarks and selected credits. Start Date changes synchronize End Date, which remains independently editable. Cancellation never saves. Edits retain ID and creation timestamp; planned/taken status follows the new start date, while legacy retroactive status is preserved.
 

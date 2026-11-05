@@ -64,7 +64,7 @@ export const InstallAppPrompt: React.FC<InstallAppPromptProps> = ({ className = 
       {/* 1. Smart Suggestion Banner for URL Access */}
       {!isBannerDismissed && (
         <div
-          className={`w-full max-w-xl mx-auto px-margin mb-3.5 animate-in fade-in slide-in-from-top-2 duration-300 ${className}`}
+          className={`w-full max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto px-margin md:px-8 mb-3.5 animate-in fade-in slide-in-from-top-2 duration-300 ${className}`}
         >
           <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/10 via-primary-container/40 to-surface-container-highest border border-primary/20 p-3.5 sm:p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="absolute -right-6 -bottom-6 w-24 h-24 rounded-full bg-primary/10 blur-xl pointer-events-none" />
