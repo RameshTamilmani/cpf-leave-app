@@ -21,9 +21,9 @@
       "color": "amber"
     }
   ],
-  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, inline Timesheet picker, and wider modal dialogs.",
+  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, consistent CSV Half Day Session export, inline Timesheet picker, and wider modal dialogs.",
   "notesReview": {
-    "sourceHash": "d017587b2f09a55fcc46457fd408a5fcff9f9f86af7736591d4436d44e149c12",
-    "notesHash": "6e5bc602e32b633bb0d7fa2c66acdd5d4b257552966c71e847aa61dd8ea643cb"
+    "sourceHash": "3acddb49cad4bcf76942e2a50ba8c5a1ededcc47939477daeda7262ee9b9b634",
+    "notesHash": "ecb151d4b9925cad055e0b7e2fb37e5a6c3799c7f9d5e0576ba5b9ecbaf9af65"
   }
 }

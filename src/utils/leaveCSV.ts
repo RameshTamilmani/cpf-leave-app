@@ -36,7 +36,7 @@ export function parseLeaveCSV(text:string,holidays:PublicHoliday[]):LeaveRecord[
     if(!Number.isFinite(days)||days<=0||days*2%1!==0||!(days===dates.length||days===dates.length-0.5))fail('Days must match the working dates.');
     const session=get('half').toLowerCase(),rawDate=get('halfDate');
     if(session&&!['full','am','pm'].includes(session))fail('Unknown half-day session.');
-    const halfDay=session as LeaveRecord['halfDay']||undefined;
+    const halfDay=(session as LeaveRecord['halfDay'])||(days%1===0?'full':undefined);
     const halfDayDate=rawDate?parseDDMMYYYYToISO(rawDate):((halfDay==='am'||halfDay==='pm')&&startDate===endDate?startDate:undefined);
     if(rawDate&&!halfDayDate)fail('Invalid half-day date.');
     if(halfDayDate&&halfDay!=='am'&&halfDay!=='pm')fail('Choose AM or PM for the half-day date.');

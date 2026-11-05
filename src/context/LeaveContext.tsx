@@ -381,7 +381,12 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     catch (error) { showToast(error instanceof Error ? error.message : 'Records could not be saved. No changes were applied.'); return false; }
   };
   const addRecord = async (record: Omit<LeaveRecord, 'id' | 'createdAt'>) => {
-    const newRecord: LeaveRecord = {...record,id:crypto.randomUUID(),createdAt:new Date().toISOString()};
+    const newRecord: LeaveRecord = {
+      ...record,
+      halfDay: record.halfDay || (Number(record.days) % 1 === 0 ? 'full' : undefined),
+      id: crypto.randomUUID(),
+      createdAt: new Date().toISOString()
+    };
     if(newRecord.compOffCredits)newRecord.compOffCredits=newRecord.compOffCredits.map(c=>({...c,holidayName:allHolidays.find(h=>h.date===c.holidayDate)?.name || c.holidayName}));
     if(newRecord.type==='CO'||newRecord.type==='CL')newRecord.notes=compOffReason(newRecord);
     const saved = await commitRecords(latest => {
@@ -400,7 +405,14 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const saved=await commitRecords(latest=>{
       const old=latest.find(r=>r.id===id);if(!old)throw Error('This leave record no longer exists.');
       if(expected&&JSON.stringify(old)!==JSON.stringify(expected))throw Error('This leave changed in another window. Close and reopen Edit Leave to review the latest details.');
-      const next={...old,...updated,id:old.id,createdAt:old.createdAt},others=latest.filter(r=>r.id!==id);
+      const nextDays=Number(updated.days ?? old.days);
+      const next={
+        ...old,
+        ...updated,
+        halfDay: updated.halfDay ?? old.halfDay ?? (nextDays % 1 === 0 ? 'full' : undefined),
+        id:old.id,
+        createdAt:old.createdAt
+      },others=latest.filter(r=>r.id!==id);
       const detailsError=bookingDetailsError(next,allHolidays);if(detailsError)throw Error(detailsError);
       if((next.type==='AL'||next.type==='SL')&&quotaImpact(next,others,settings,allHolidays).outsideCycle)throw Error('Some selected dates fall outside your configured leave-year window. Check the cycle dates in Settings.');
       if(next.compOffCredits)next.compOffCredits=next.compOffCredits.map(c=>({...c,holidayName:allHolidays.find(h=>h.date===c.holidayDate)?.name||c.holidayName}));
@@ -646,7 +658,7 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       `"${r.status}"`,
       `"${(r.notes || '').replace(/"/g, '""')}"`,
       `"${r.halfDayDate || (r.startDate === r.endDate && (r.halfDay === 'am' || r.halfDay === 'pm') ? r.startDate : '')}"`,
-      `"${r.halfDay || ''}"`,
+      `"${r.halfDay || (Number(r.days) % 1 === 0 ? 'full' : '')}"`,
       `"${r.compOffCredits ? JSON.stringify(r.compOffCredits).replace(/"/g, '""') : ''}"`
     ]);
 

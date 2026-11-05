@@ -59,3 +59,13 @@ test('legacy single half-day credit uses only half a credit',()=>{
 test('a custom-cycle gap never silently deducts zero days',()=>{
  assert.equal(quotaImpact(record({startDate:'2026-06-05',endDate:'2026-06-05'}),[],{...settings,cycleEndMonth:5,cycleEndDay:31},[]).outsideCycle,true);
 });
+
+test('whole-day CSV records without a half-day session value normalize to full',()=>{
+ const fullHeader='Type,Title,Start Date,End Date,Days,Status,Remarks,Half Day Date,Half Day Session,Comp Off Credits';
+ const parsed=parseLeaveCSV(
+  fullHeader+'\r\nAL,Annual Leave,2026-08-27,2026-08-27,1,taken,,,,\r\nSL,Sick Leave,2026-10-06,2026-10-06,1,taken,,,,',
+  []
+ );
+ assert.equal(parsed[0].halfDay,'full');
+ assert.equal(parsed[1].halfDay,'full');
+});
