@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "releaseDate": "2026-11-05",
+  "releaseDate": "2026-12-03",
   "highlights": [
     {
       "title": "Timesheet Month & Year Picker",
@@ -21,9 +21,9 @@
       "color": "amber"
     }
   ],
-  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, consistent CSV Half Day Session export, inline Timesheet picker, and wider modal dialogs.",
+  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, consistent CSV Half Day Session export, inline Timesheet picker, wider modal dialogs, and synced dependency lockfile for clean installs.",
   "notesReview": {
-    "sourceHash": "3acddb49cad4bcf76942e2a50ba8c5a1ededcc47939477daeda7262ee9b9b634",
-    "notesHash": "ecb151d4b9925cad055e0b7e2fb37e5a6c3799c7f9d5e0576ba5b9ecbaf9af65"
+    "sourceHash": "d72a4a22524bf5f151f9ae986bb1ad947d16e71a7e45c067ad74962ab439a785",
+    "notesHash": "0aafaaecab2f410840b56e618aa10c87a7538d25c209e8692e6f69c92ba60f75"
   }
 }
