@@ -1,7 +1,13 @@
 {
   "version": "1.0.0",
-  "releaseDate": "2026-12-03",
+  "releaseDate": "2026-12-08",
   "highlights": [
+    {
+      "title": "Company & Total IT Experience",
+      "description": "Converted profile Experience to Company Experience and added an optional Overall IT Joining Date to calculate Total IT Experience on the Home card.",
+      "icon": "workspace_premium",
+      "color": "emerald"
+    },
     {
       "title": "Timesheet Month & Year Picker",
       "description": "Inline Month & Year selector in Export Timesheet expands naturally on Desktop and Mobile with zero clipping or scrolling.",
@@ -21,9 +27,9 @@
       "color": "amber"
     }
   ],
-  "releaseNotes": "Redesigned Leave History with AL, SL and CO badges, compact dates with short weekday labels, consistent CSV Half Day Session export, inline Timesheet picker, wider modal dialogs, and synced dependency lockfile for clean installs.",
+  "releaseNotes": "Converted Experience to Company Experience (from Date of Joining) and added an Overall IT Joining Date field to calculate Total IT Experience on the Home profile card, alongside Leave History, Timesheet picker, and dialog improvements.",
   "notesReview": {
-    "sourceHash": "d72a4a22524bf5f151f9ae986bb1ad947d16e71a7e45c067ad74962ab439a785",
-    "notesHash": "0aafaaecab2f410840b56e618aa10c87a7538d25c209e8692e6f69c92ba60f75"
+    "sourceHash": "11ac8c4710393db15d7f26ecda17c18bc287d989bebc09ad7a37fb578e28c0e0",
+    "notesHash": "31990dca997292755c36afcbae4492baaf7472112fe3581137d95d1b0ccdb874"
   }
 }

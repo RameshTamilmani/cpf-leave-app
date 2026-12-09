@@ -144,7 +144,7 @@ export const DatePickerField: React.FC<DatePickerFieldProps> = ({
   // Year options for fast jump
   const currentYear = new Date().getFullYear();
   const yearOptions: number[] = [];
-  for (let y = currentYear - 30; y <= currentYear + 10; y++) {
+  for (let y = currentYear - 50; y <= currentYear + 10; y++) {
     yearOptions.push(y);
   }
 

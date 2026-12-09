@@ -8,6 +8,8 @@ export const EmployeeProfileCard: React.FC<{ settings: UserSettings; today: stri
   const colors = tenureColors[tier];
   const joined = settings.dateOfJoining && isValidISODate(settings.dateOfJoining)
     ? new Date(settings.dateOfJoining + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not set';
+  const companyExperience = experienceLabel(settings.dateOfJoining, today);
+  const totalItExperience = experienceLabel(settings.itCareerStartDate, today, '0 days');
   return (
     <section aria-label="Employee profile" data-tenure={tier} className="rounded-2xl border border-primary/20 bg-surface-card p-3.5 sm:p-4 shadow-xs">
       <div className="flex items-center gap-3">
@@ -36,20 +38,27 @@ export const EmployeeProfileCard: React.FC<{ settings: UserSettings; today: stri
           <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit</span>
         </button>
       </div>
-      <div className="mt-3.5 pt-3 border-t border-surface-container grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] gap-3">
+      <div className="mt-3.5 pt-3 border-t border-surface-container grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:grid-cols-3 gap-x-3 gap-y-2.5">
         <div>
-          <p className="text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center gap-1.5">
+          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center gap-1 whitespace-nowrap">
             <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">calendar_month</span>
             <span>Joined</span>
           </p>
-          <time dateTime={settings.dateOfJoining} className="block mt-1 text-xs sm:text-sm font-semibold text-on-surface">{joined}</time>
+          <time dateTime={settings.dateOfJoining} className="block mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{joined}</time>
         </div>
-        <div className="text-right">
-          <p className="text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center justify-end gap-1.5">
+        <div className="text-right lg:text-left">
+          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center justify-end lg:justify-start gap-1 whitespace-nowrap">
             <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">workspace_premium</span>
-            <span>Experience</span>
+            <span>Company Experience</span>
           </p>
-          <p data-testid="profile-experience" className="mt-1 text-xs sm:text-sm font-semibold text-on-surface">{experienceLabel(settings.dateOfJoining, today)}</p>
+          <p data-testid="profile-experience" className="mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{companyExperience}</p>
+        </div>
+        <div className="col-span-2 pt-2.5 border-t border-surface-container/70 flex items-center justify-between gap-2 lg:col-span-1 lg:pt-0 lg:border-t-0 lg:block lg:text-right">
+          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center lg:justify-end gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">laptop_mac</span>
+            <span>Total IT Experience</span>
+          </p>
+          <p data-testid="profile-total-it-experience" className="lg:mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{totalItExperience}</p>
         </div>
       </div>
     </section>

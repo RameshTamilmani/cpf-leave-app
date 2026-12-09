@@ -5,7 +5,7 @@ import React, { useRef, useState, useEffect } from 'react';
 import { useLeave } from '../context/LeaveContext';
 import { AboutModal } from '../components/AboutModal';
 import { ImageCropModal } from '../components/ImageCropModal';
-import { calculateExperience, isValidISODate, formatDateDDMMYYYY } from '../data/singaporeHolidays2026';
+import { isValidISODate, formatDateDDMMYYYY } from '../data/singaporeHolidays2026';
 import { profileError } from '../utils/profile';
 import { DatePickerField } from '../components/DatePickerField';
 
@@ -43,6 +43,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
   const [draftAvatar, setDraftAvatar] = useState(settings.avatarUrl || '');
   const [draftContact,setDraftContact]=useState(settings.contactNumber ?? settings.timesheetContact ?? '');
   const [draftDoj, setDraftDoj] = useState(settings.dateOfJoining || '');
+  const [draftItCareerStartDate, setDraftItCareerStartDate] = useState(settings.itCareerStartDate || '');
   const [isSavedFeedback, setIsSavedFeedback] = useState(false);
 
   // Modals state
@@ -66,8 +67,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
     setDraftDepartment(settings.department || '');
     setDraftAvatar(settings.avatarUrl || '');
     setDraftDoj(settings.dateOfJoining || '');
+    setDraftItCareerStartDate(settings.itCareerStartDate || '');
     setDraftContact(settings.contactNumber ?? settings.timesheetContact ?? '');
-  }, [settings.contactNumber, settings.timesheetContact, settings.userName, settings.employeeId, settings.department, settings.avatarUrl, settings.dateOfJoining]);
+  }, [settings.contactNumber, settings.timesheetContact, settings.userName, settings.employeeId, settings.department, settings.avatarUrl, settings.dateOfJoining, settings.itCareerStartDate]);
 
   // Check if profile was modified
   const isProfileModified =
@@ -76,11 +78,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
     draftEmpId !== (settings.employeeId || '') ||
     draftDepartment !== (settings.department || '') ||
     draftAvatar !== (settings.avatarUrl || '') ||
-    draftDoj !== (settings.dateOfJoining || '');
+    draftDoj !== (settings.dateOfJoining || '') ||
+    draftItCareerStartDate !== (settings.itCareerStartDate || '');
 
   const handleSaveProfile = (event: React.FormEvent) => {
     event.preventDefault();
-    const error = profileError({ userName: draftName, employeeId: draftEmpId, department: draftDepartment, dateOfJoining: draftDoj, contactNumber: draftContact }, todayDateStr);
+    const error = profileError({ userName: draftName, employeeId: draftEmpId, department: draftDepartment, dateOfJoining: draftDoj, itCareerStartDate: draftItCareerStartDate, contactNumber: draftContact }, todayDateStr);
     if (error) { showToast(error); return; }
     updateSettings({
       contactNumber: draftContact.trim(),
@@ -88,7 +91,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
       employeeId: draftEmpId.trim(),
       department: draftDepartment.trim().slice(0, 25),
       avatarUrl: draftAvatar,
-      dateOfJoining: draftDoj.trim()
+      dateOfJoining: draftDoj.trim(),
+      itCareerStartDate: draftItCareerStartDate.trim(),
     });
     setIsSavedFeedback(true);
     showToast('Profile updated and saved successfully!');
@@ -342,6 +346,19 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
                 max={isValidISODate(todayDateStr) ? todayDateStr : undefined}
                 ariaLabel="Choose Date of Joining"
               />
+              <p className="mt-1 text-[11px] text-on-surface-variant">Calculates your Company Experience.</p>
+            </div>
+
+            <div>
+              <DatePickerField
+                id="settings-it-career-start"
+                label="Overall IT Joining Date"
+                value={draftItCareerStartDate}
+                onChange={setDraftItCareerStartDate}
+                max={isValidISODate(todayDateStr) ? todayDateStr : undefined}
+                ariaLabel="Choose Overall IT Joining Date"
+              />
+              <p className="mt-1 text-[11px] text-on-surface-variant">Optional. Calculates your Total IT Experience.</p>
             </div>
           </div>
 
@@ -842,6 +859,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
                   setDraftEmpId('');
                   setDraftAvatar('');
                   setDraftDoj('');
+                  setDraftItCareerStartDate('');
                 }}
                 className="flex-1 py-2.5 rounded-full bg-error text-on-error font-label-md text-label-md font-semibold hover:opacity-90 active:scale-95 transition-all cursor-pointer shadow-xs"
               >

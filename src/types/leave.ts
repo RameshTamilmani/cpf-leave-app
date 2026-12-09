@@ -52,7 +52,8 @@ export interface UserSettings {
   employeeId?: string;
   department?: string; // Maximum 25 characters
   avatarUrl?: string;
-  dateOfJoining?: string; // YYYY-MM-DD
+  dateOfJoining?: string; // YYYY-MM-DD (Current company joining date)
+  itCareerStartDate?: string; // YYYY-MM-DD (Overall IT career start date)
   alEntitlement: number;
   slEntitlement: number;
   cycle: string;

@@ -13,6 +13,7 @@ export const OnboardingModal: React.FC = () => {
   const [dateOfJoining, setDateOfJoining] = useState('');
   const [department, setDepartment] = useState('');
   const [contactNumber,setContactNumber]=useState('');
+  const [itCareerStartDate, setItCareerStartDate] = useState('');
   const modalRef = useRef<HTMLDivElement>(null);
   const required = !!profileError(settings, todayDateStr);
   useModalScrollLock(required);
@@ -30,7 +31,8 @@ export const OnboardingModal: React.FC = () => {
     setContactNumber(settings.contactNumber ?? settings.timesheetContact ?? '');
     setAvatarUrl(settings.avatarUrl || '');
     setDateOfJoining(settings.dateOfJoining || '');
-  }, [required, settings.contactNumber, settings.timesheetContact, settings.userName, settings.employeeId, settings.department, settings.avatarUrl, settings.dateOfJoining]);
+    setItCareerStartDate(settings.itCareerStartDate || '');
+  }, [required, settings.contactNumber, settings.timesheetContact, settings.userName, settings.employeeId, settings.department, settings.avatarUrl, settings.dateOfJoining, settings.itCareerStartDate]);
 
   useEffect(() => {
     if (!required) return;
@@ -77,7 +79,7 @@ export const OnboardingModal: React.FC = () => {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const error = profileError({ userName: name, employeeId, department, dateOfJoining, contactNumber }, todayDateStr);
+    const error = profileError({ userName: name, employeeId, department, dateOfJoining, itCareerStartDate, contactNumber }, todayDateStr);
     if (error) { setErrorMsg(error); return; }
 
     updateSettings({
@@ -86,7 +88,8 @@ export const OnboardingModal: React.FC = () => {
       employeeId: employeeId.trim(),
       department: department.trim(),
       avatarUrl,
-      dateOfJoining: dateOfJoining.trim()
+      dateOfJoining: dateOfJoining.trim(),
+      itCareerStartDate: itCareerStartDate.trim(),
     });
 
     try { localStorage.setItem('cutisg_profile_setup_prompted', 'true'); } catch {}
@@ -250,14 +253,28 @@ export const OnboardingModal: React.FC = () => {
               <label htmlFor="onboarding-contact" className="font-label-sm text-label-sm text-on-surface-variant font-semibold block mb-1">Contact Number *</label>
               <input id="onboarding-contact" type="tel" autoComplete="tel" required maxLength={24} value={contactNumber} onChange={e=>{setContactNumber(e.target.value.replace(/[^\d+ ()-]/g,''));setErrorMsg('');}} placeholder="Enter contact number" className="w-full px-3.5 h-11 rounded-xl border border-surface-outline bg-surface-container-lowest text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary" />
             </div>
-            <DatePickerField
-              required
-              label="Date of Joining *"
-              value={dateOfJoining}
-              onChange={setDateOfJoining}
-              max={todayDateStr}
-              ariaLabel="Choose Date of Joining"
-            />
+            <div>
+              <DatePickerField
+                required
+                label="Date of Joining *"
+                value={dateOfJoining}
+                onChange={setDateOfJoining}
+                max={todayDateStr}
+                ariaLabel="Choose Date of Joining"
+              />
+              <p className="mt-1 text-[11px] text-on-surface-variant">Calculates this company&apos;s experience.</p>
+            </div>
+            <div>
+              <DatePickerField
+                id="onboarding-it-career-start"
+                label="Overall IT Joining Date"
+                value={itCareerStartDate}
+                onChange={setItCareerStartDate}
+                max={todayDateStr}
+                ariaLabel="Choose Overall IT Joining Date"
+              />
+              <p className="mt-1 text-[11px] text-on-surface-variant">Optional. Calculates your Total IT Experience.</p>
+            </div>
           </div>
 
           {errorMsg && (

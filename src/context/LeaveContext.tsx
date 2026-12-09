@@ -7,7 +7,7 @@ import { workingLeaveDates, halfDaySelectionError, leavePeriodsOverlap } from '.
 import { restoreContentError } from '../utils/restoreValidation';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { LeaveRecord, UserSettings, LeaveType, LeaveStatus, PublicHoliday, SpecialHoliday } from '../types/leave';
-import { ALL_GAZETTED_HOLIDAYS, addDaysToDate, formatDateDDMMYYYY, parseDDMMYYYYToISO, isWeekend } from '../data/singaporeHolidays2026';
+import { ALL_GAZETTED_HOLIDAYS, addDaysToDate, formatDateDDMMYYYY, parseDDMMYYYYToISO, isWeekend, isValidISODate } from '../data/singaporeHolidays2026';
 import { useOfficialHolidays } from '../hooks/useOfficialHolidays';
 import { mergeHolidaySources } from '../utils/officialHolidays';
 
@@ -130,6 +130,7 @@ const defaultSettings: UserSettings = {
   employeeId: '',
   avatarUrl: '',
   dateOfJoining: '',
+  itCareerStartDate: '',
   alEntitlement: 12,
   slEntitlement: 12,
   cycle: 'Jun 13 – Jun 12 (Next Year)',
@@ -191,7 +192,19 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         if (parsed.userName === 'Employee') parsed.userName = '';
         if (parsed.employeeId === 'EMP-1103118') parsed.employeeId = '';
         if (parsed.dateOfJoining === '2023-08-15') parsed.dateOfJoining = '';
-        return { ...defaultSettings, ...parsed, contactNumber: parsed.contactNumber ?? parsed.timesheetContact ?? '', department: typeof parsed.department === 'string' ? parsed.department.toUpperCase().slice(0, 25) : '', alEntitlement: 12, slEntitlement: 12 };
+        const itCareerStartDate =
+          typeof parsed.itCareerStartDate === 'string' && isValidISODate(parsed.itCareerStartDate)
+            ? parsed.itCareerStartDate
+            : '';
+        return {
+          ...defaultSettings,
+          ...parsed,
+          itCareerStartDate,
+          contactNumber: parsed.contactNumber ?? parsed.timesheetContact ?? '',
+          department: typeof parsed.department === 'string' ? parsed.department.toUpperCase().slice(0, 25) : '',
+          alEntitlement: 12,
+          slEntitlement: 12
+        };
       }
       return defaultSettings;
     } catch {
