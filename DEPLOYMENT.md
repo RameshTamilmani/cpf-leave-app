@@ -1,6 +1,6 @@
 # CutiSG Deployment and Verification
 
-Reviewed 5 November 2026. This project builds an installable web PWA, not an APK/AAB. Keep version **1.0.0** until a version change is requested.
+Reviewed 9 December 2026. This project builds an installable web PWA, not an APK/AAB. Current version is **1.1.0**; update version only when requested.
 
 ## Build Requirements
 
@@ -19,7 +19,7 @@ api/holidays.ts is a Vercel function; plain npm run dev/preview serves the front
 
 ## Release Metadata
 
-package.json is canonical. Shared injected metadata supplies the application and service worker; Settings/About read the same version. A unique build ID and timestamp identify each build even if the version stays 1.0.0. Vite generates dist/version.json; do not manually edit generated output or deploy raw src/sw.js.
+package.json is canonical. Shared injected metadata supplies the application and service worker; Settings/About read the same version. A unique build ID and timestamp identify each build even if the version label matches between deployments. Vite generates dist/version.json; do not manually edit generated output or deploy raw src/sw.js.
 
 For every app change:
 
@@ -75,7 +75,7 @@ For a first migration from an old automatically updating worker, open online, cl
 
 ## Release Acceptance Checklist
 
-- Keep package.json, package-lock.json, public/version.json and generated version displays at 1.0.0 until a version change is requested.
+- Keep package.json, package-lock.json, public/version.json and generated version displays aligned at 1.1.0 unless another version bump is requested.
 - Confirm both the clean npm install and the production build finish with exit code 0. Run the strict release:check locally; do not bypass the release-note guard or hand-edit review hashes.
 - Confirm Contact Number is required in Employee Profile/onboarding and absent from Home and the Timesheet controls.
 - Book two 0.5-day AM/PM sessions against one credit. Confirm remaining balance changes from 1 to 0.5 to 0, another date may use the same AM or PM session, and a third half day/duplicate elapsed session is blocked.

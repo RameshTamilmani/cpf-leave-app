@@ -6,12 +6,18 @@ import { isValidISODate } from '../data/singaporeHolidays2026';
 export const EmployeeProfileCard: React.FC<{ settings: UserSettings; today: string; onEdit: () => void }> = ({ settings, today, onEdit }) => {
   const tier = tenureTier(settings.dateOfJoining, today);
   const colors = tenureColors[tier];
-  const joined = settings.dateOfJoining && isValidISODate(settings.dateOfJoining)
-    ? new Date(settings.dateOfJoining + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Not set';
+  const formatShortDate = (iso?: string) =>
+    iso && isValidISODate(iso)
+      ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+      : 'Not set';
+  const companyJoined = formatShortDate(settings.dateOfJoining);
   const companyExperience = experienceLabel(settings.dateOfJoining, today);
-  const totalItExperience = experienceLabel(settings.itCareerStartDate, today, '0 days');
+  const overallItJoined = formatShortDate(settings.itCareerStartDate);
+  const overallItExperience = experienceLabel(settings.itCareerStartDate, today, '0 days');
+  const hasOverallItDate = Boolean(settings.itCareerStartDate && isValidISODate(settings.itCareerStartDate));
+
   return (
-    <section aria-label="Employee profile" data-tenure={tier} className="rounded-2xl border border-primary/20 bg-surface-card p-3.5 sm:p-4 shadow-xs">
+    <section aria-label="Employee profile" data-tenure={tier} className="rounded-2xl border border-primary/20 bg-surface-card p-3.5 sm:p-4 shadow-xs overflow-hidden">
       <div className="flex items-center gap-3">
         <div data-testid="profile-ring" className={`relative w-14 h-14 rounded-full ring-2 ring-offset-2 ring-offset-surface-card shrink-0 ${colors.ring}`}>
           {settings.avatarUrl ? <img src={settings.avatarUrl} alt={settings.userName || 'Employee'} className="w-full h-full rounded-full object-cover" />
@@ -38,27 +44,58 @@ export const EmployeeProfileCard: React.FC<{ settings: UserSettings; today: stri
           <span aria-hidden="true" className="material-symbols-outlined text-[16px]">edit</span>
         </button>
       </div>
-      <div className="mt-3.5 pt-3 border-t border-surface-container grid grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:grid-cols-3 gap-x-3 gap-y-2.5">
-        <div>
-          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center gap-1 whitespace-nowrap">
-            <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">calendar_month</span>
-            <span>Joined</span>
+
+      {/* 4-Way Dual-Track Career Quadrant */}
+      <div className="-mx-3.5 -mb-3.5 sm:-mx-4 sm:-mb-4 mt-3.5 border-t border-surface-container grid grid-cols-2">
+        {/* Top-Left: Company Joined */}
+        <div className="p-2.5 sm:px-4 sm:py-3 bg-teal-50/60 dark:bg-teal-950/25 border-b border-r border-surface-container">
+          <p className="text-[10.5px] sm:text-xs font-semibold text-teal-800 dark:text-teal-300 flex items-center gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] sm:text-[15px] text-teal-700 dark:text-teal-300 shrink-0">calendar_month</span>
+            <span>Company Joined</span>
           </p>
-          <time dateTime={settings.dateOfJoining} className="block mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{joined}</time>
+          <time data-testid="profile-company-joined" dateTime={settings.dateOfJoining} className="block mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">
+            {companyJoined}
+          </time>
         </div>
-        <div className="text-right lg:text-left">
-          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center justify-end lg:justify-start gap-1 whitespace-nowrap">
-            <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">workspace_premium</span>
+
+        {/* Top-Right: Company Experience */}
+        <div className="p-2.5 sm:px-4 sm:py-3 bg-teal-50/60 dark:bg-teal-950/25 border-b border-surface-container text-right">
+          <p className="text-[10.5px] sm:text-xs font-semibold text-teal-800 dark:text-teal-300 flex items-center justify-end gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] sm:text-[15px] text-emerald-700 dark:text-emerald-300 shrink-0">workspace_premium</span>
             <span>Company Experience</span>
           </p>
-          <p data-testid="profile-experience" className="mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{companyExperience}</p>
-        </div>
-        <div className="col-span-2 pt-2.5 border-t border-surface-container/70 flex items-center justify-between gap-2 lg:col-span-1 lg:pt-0 lg:border-t-0 lg:block lg:text-right">
-          <p className="text-[11px] sm:text-xs font-medium text-teal-700 dark:text-teal-400 flex items-center lg:justify-end gap-1 whitespace-nowrap">
-            <span aria-hidden="true" className="material-symbols-outlined text-[15px] text-teal-600 dark:text-teal-400">laptop_mac</span>
-            <span>Total IT Experience</span>
+          <p data-testid="profile-experience" className="mt-1 text-xs sm:text-sm font-bold text-teal-900 dark:text-teal-200 tabular-nums">
+            {companyExperience}
           </p>
-          <p data-testid="profile-total-it-experience" className="lg:mt-1 text-xs sm:text-sm font-semibold text-on-surface tabular-nums">{totalItExperience}</p>
+        </div>
+
+        {/* Bottom-Left: Overall IT Joined */}
+        <div className="p-2.5 sm:px-4 sm:py-3 bg-indigo-50/60 dark:bg-indigo-950/25 border-r border-surface-container">
+          <p className="text-[10.5px] sm:text-xs font-semibold text-indigo-800 dark:text-indigo-300 flex items-center gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] sm:text-[15px] text-indigo-700 dark:text-indigo-300 shrink-0">event_available</span>
+            <span>Overall IT Joined</span>
+          </p>
+          <time
+            data-testid="profile-it-joined"
+            dateTime={settings.itCareerStartDate || undefined}
+            className={`block mt-1 text-xs sm:text-sm tabular-nums ${hasOverallItDate ? 'font-semibold text-on-surface' : 'font-medium text-on-surface-variant'}`}
+          >
+            {overallItJoined}
+          </time>
+        </div>
+
+        {/* Bottom-Right: Overall IT Experience */}
+        <div className="p-2.5 sm:px-4 sm:py-3 bg-indigo-50/60 dark:bg-indigo-950/25 text-right">
+          <p className="text-[10.5px] sm:text-xs font-semibold text-indigo-800 dark:text-indigo-300 flex items-center justify-end gap-1 whitespace-nowrap">
+            <span aria-hidden="true" className="material-symbols-outlined text-[14px] sm:text-[15px] text-violet-700 dark:text-violet-300 shrink-0">laptop_mac</span>
+            <span>Overall IT Experience</span>
+          </p>
+          <p
+            data-testid="profile-total-it-experience"
+            className={`mt-1 text-xs sm:text-sm tabular-nums ${hasOverallItDate ? 'font-bold text-indigo-900 dark:text-indigo-200' : 'font-medium text-on-surface-variant'}`}
+          >
+            {overallItExperience}
+          </p>
         </div>
       </div>
     </section>

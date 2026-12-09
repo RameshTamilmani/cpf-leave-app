@@ -1,12 +1,12 @@
 # CutiSG Policy and Validation Guide
 
-Implementation reference, reviewed 5 November 2026. Version baseline: 1.0.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
+Implementation reference, reviewed 9 December 2026. Version baseline: 1.1.0. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
 
 ## 1. Profile and Display
 
 Name, numeric Employee ID, department, joining date and Contact Number are mandatory before using the app; photo and Overall IT Joining Date are optional. Limits are 40 name characters, 12 ID digits and 25 department characters. Department is normalized to uppercase. Joining date must be a real date no later than today and drives Company Experience; Overall IT Joining Date must also be a real non-future date and calculates Total IT Experience automatically. Contact Number accepts local/international phone text with 7–15 digits and is shown only in profile setup/editing, not Home. Previously saved timesheet phone numbers migrate into the profile automatically. Local photo upload supports cropping with an 8 MiB input limit.
 
-Tenure accents on the photo ring, tick and Employee ID badge are green below one year, blue through the second anniversary, and gold after that. Joined, Company Experience, and Total IT Experience labels remain teal. Home leave cards open details; Apply Leave creates leave records. Wishes use a Home banner without push delivery.
+Tenure accents on the photo ring, tick and Employee ID badge are green below one year, blue through the second anniversary, and gold after that. The Home profile card uses a 4-way dual-track quadrant with teal accents for **Company Joined | Company Experience** and indigo accents for **Overall IT Joined | Overall IT Experience**. Home leave cards open details; Apply Leave creates leave records. Wishes use a Home banner without push delivery.
 
 ## 2. Leave Year and Balances
 
@@ -107,7 +107,7 @@ Original styles, logo, hidden legend, print settings and sheet protection remain
 
 This is a web PWA with standalone installation, not a native Android package. Offline use requires a complete online installation first. Browser storage eviction or user-cleared site data can remove records/cache.
 
-Updates are identified by build ID, downloaded fully and offered with release-specific notes. Update Now approves the downloaded release; Later snoozes six hours and preserves the approved release. Manual Settings checks bypass snooze. Failed checks do not report Up to Date. package.json supplies the shared version (currently 1.0.0); release highlights must be maintained in public/version.json.
+Updates are identified by build ID, downloaded fully and offered with release-specific notes. Update Now approves the downloaded release; Later snoozes six hours and preserves the approved release. Manual Settings checks bypass snooze. Failed checks do not report Up to Date. package.json supplies the shared version (currently 1.1.0); release highlights must be maintained in public/version.json.
 
 ## 10. Implementation Function Reference
 
@@ -144,7 +144,7 @@ This table links the current specification to the functions changed or used by t
 | src/components/Header.tsx, src/components/BottomNav.tsx, src/components/FloatingApplyButton.tsx | Header, BottomNav, FloatingApplyButton | Provide top-bar tab navigation and primary Apply Leave CTA on desktop/tablet (`md:` and up) while keeping bottom navigation and floating apply action on mobile (`< md`). |
 | src/screens/HomeScreen.tsx, src/screens/CalendarScreen.tsx, src/screens/HistoryScreen.tsx, src/screens/SettingsScreen.tsx | HomeScreen, CalendarScreen, HistoryScreen, SettingsScreen | Render the responsive 12-column desktop Home dashboard (single-row 3-column Quick Actions and up to 8 upcoming holidays vs. 4 on mobile), side-by-side Calendar grid and agenda, vertical single-column History list (`AL`/`SL`/`CO` segmented filter, monogram badges, compact dates with short weekday labels, unboxed status text, and mobile bottom clearance), and balanced 2-column Settings layout with Special Holidays beneath Leave Year Cycle. |
 | src/components/AboutModal.tsx, src/components/PublicHolidaysModal.tsx, src/components/CompOffModal.tsx | AboutModal, PublicHolidaysModal, CompOffModal | Expand modal widths (`max-w-2xl` / `max-w-3xl`) on desktop/tablet viewports so explanations, holiday schedules and credit ledgers read without cramped line wrapping. |
-| src/utils/profile.ts and src/components/EmployeeProfileCard.tsx | profileError, experienceLabel, EmployeeProfileCard | Validate required profile fields and optional Overall IT Joining Date, calculate Company Experience from Date of Joining and Total IT Experience from Overall IT Joining Date, and render Joined, Company Experience, and Total IT Experience on the Home card. |
+| src/utils/profile.ts and src/components/EmployeeProfileCard.tsx | profileError, experienceLabel, EmployeeProfileCard | Validate required profile fields and optional Overall IT Joining Date, calculate Company Experience from Date of Joining and Overall IT Experience from Overall IT Joining Date, and render the color-coded 4-way Company / Overall IT quadrant on the Home card. |
 | src/hooks/useAppUpdate.ts, src/sw.js and src/release.ts | useAppUpdate, approved-release worker flow, APP_VERSION | Offer fully downloaded updates for explicit approval, support Later/manual checks and offline reopening, and share the canonical package version with Settings/About. |
 
 The Comp Off Credits CSV field stores the original holiday date, holiday name and actual leave date for each binding. Date-free remarks are a display/export format; these internal dates remain necessary for accounting and expiry validation. Phone/profile data is not added to the leave-record CSV. The Excel timesheet is a monthly HR report, not a restorable app backup.
