@@ -1,6 +1,6 @@
 # CutiSG Policy and Validation Guide
 
-Implementation reference, reviewed 13 December 2026. Version baseline: 1.1.1. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
+Implementation reference, reviewed 13 December 2026. Version baseline: 1.1.2. These are app rules and company-policy defaults, not a legal compliance certificate or employer approval workflow.
 
 ## 1. Profile and Display
 
@@ -107,7 +107,7 @@ Original styles, logo, hidden legend, print settings and sheet protection remain
 
 This is a web PWA with standalone installation, not a native Android package. Offline use requires a complete online installation first. Browser storage eviction or user-cleared site data can remove records/cache.
 
-Updates are identified by build ID, downloaded fully and offered with release-specific notes. Update Now approves the downloaded release; Later snoozes six hours and preserves the approved release. Manual Settings checks bypass snooze. Failed checks do not report Up to Date. package.json supplies the shared version (currently 1.1.1); release highlights must be maintained in public/version.json.
+Updates are identified by build ID, downloaded fully and offered with release-specific notes. Update Now approves the downloaded release; Later snoozes six hours and preserves the approved release. Manual Settings checks bypass snooze. Failed checks do not report Up to Date. package.json supplies the shared version (currently 1.1.2); release highlights must be maintained in public/version.json.
 
 ## 10. Implementation Function Reference
 

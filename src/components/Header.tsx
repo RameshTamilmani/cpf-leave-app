@@ -1,16 +1,20 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { useLeave } from '../context/LeaveContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
+import { LiquidNavPill } from './LiquidNavPill';
 
 export const Header: React.FC = () => {
   const {
     settings,
     currentTab,
     setCurrentTab,
+    selectTabByButton,
     openApplyModal
   } = useLeave();
 
   const { isInstalled, isIOS, isAndroid, openGuide, install } = usePWAInstall();
+  const desktopNavRef = useRef<HTMLElement | null>(null);
+  const desktopTabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const handleHeaderInstall = () => {
     if (isIOS) {
@@ -26,6 +30,8 @@ export const Header: React.FC = () => {
     { id: 'history', label: 'History', icon: 'history' },
     { id: 'settings', label: 'Settings', icon: 'settings' }
   ];
+
+  const activeIndex = Math.max(0, navTabs.findIndex((t) => t.id === currentTab));
 
   return (
     <header className="fixed top-0 w-full z-40 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)] border-b border-surface-container/50">
@@ -43,18 +49,33 @@ export const Header: React.FC = () => {
         </div>
 
         {/* Desktop Navigation Bar (Visible on md and above) */}
-        <nav aria-label="Desktop Navigation" className="hidden md:flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-full border border-surface-container">
-          {navTabs.map((tab) => {
+        <nav
+          ref={desktopNavRef}
+          aria-label="Desktop Navigation"
+          className="hidden md:flex relative items-center gap-1 bg-surface-container-low px-1.5 py-1 rounded-full border border-surface-container"
+        >
+          <LiquidNavPill
+            activeIndex={activeIndex}
+            totalCount={navTabs.length}
+            containerRef={desktopNavRef}
+            itemRefs={desktopTabRefs}
+            variant="header"
+          />
+          {navTabs.map((tab, idx) => {
             const isActive = currentTab === tab.id;
             return (
               <button
                 key={tab.id}
+                ref={(el) => {
+                  desktopTabRefs.current[idx] = el;
+                }}
                 type="button"
-                onClick={() => setCurrentTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                onClick={() => selectTabByButton(tab.id)}
+                aria-current={isActive ? 'page' : undefined}
+                className={`relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'bg-primary text-on-primary shadow-2xs font-bold'
-                    : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
+                    ? 'text-on-primary font-bold'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 <span className="material-symbols-outlined text-[17px]">

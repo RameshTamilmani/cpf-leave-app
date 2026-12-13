@@ -1,23 +1,23 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "releaseDate": "2026-12-13",
   "highlights": [
     {
-      "title": "Opaque Startup Splash Screen",
-      "description": "Kept a solid, theme-matched loading screen in place until Android's launch animation completes and fonts, icons, and the home screen are ready underneath.",
-      "icon": "progress_activity",
-      "color": "amber"
+      "title": "Curved Multi-Wave Liquid Transitions",
+      "description": "Clicking a tab button across Home, Calendar, History, and Settings now sweeps a curved, bulging liquid wave crest with a soft foam highlight across the screen.",
+      "icon": "waves",
+      "color": "blue"
     },
     {
-      "title": "Clean Installed App Launch",
-      "description": "Positioned the startup spinner cleanly below the launch icon and prevented the install banner from flashing briefly on installed app launch.",
-      "icon": "verified",
+      "title": "Elastic Liquid Tab Pill",
+      "description": "Added an elastic sliding liquid indicator behind active navigation tabs that stretches cleanly on mobile and desktop—even during rapid taps.",
+      "icon": "auto_awesome",
       "color": "emerald"
     }
   ],
-  "releaseNotes": "Improved the startup loading screen so it hides the background cleanly until the app and launch transition finish, positions the spinner clear of the launch icon, and prevents brief install-banner flashes when opening the installed app.",
+  "releaseNotes": "Introduced button-triggered curved liquid wave transitions with a flowing gradient crest across screens and an elastic sliding liquid pill indicator in the navigation bar.",
   "notesReview": {
-    "sourceHash": "8253a1c0513063caf2235ed74e0cba15c5e16fae4a7a613e26665d6286f337aa",
-    "notesHash": "aae623a4995a12f7d5b1042dc270bffe0c467f50a9e9866509d546354746957f"
+    "sourceHash": "7c0fc3e5d2efb15cc7c9bb935a14632d1efce6b34eb74709c858cf8c0df5c55b",
+    "notesHash": "8626478edb9389ce361c081eefa21b61bba9aabb532efc209673da552a269e47"
   }
 }

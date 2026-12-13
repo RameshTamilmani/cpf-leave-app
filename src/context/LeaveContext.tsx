@@ -5,7 +5,7 @@ import { parseLeaveCSV } from '../utils/leaveCSV';
 import { readRecords, transactRecords } from '../utils/recordStorage';
 import { workingLeaveDates, halfDaySelectionError, leavePeriodsOverlap } from '../utils/leaveDuration';
 import { restoreContentError } from '../utils/restoreValidation';
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
 import { LeaveRecord, UserSettings, LeaveType, LeaveStatus, PublicHoliday, SpecialHoliday } from '../types/leave';
 import { ALL_GAZETTED_HOLIDAYS, addDaysToDate, formatDateDDMMYYYY, parseDDMMYYYYToISO, isWeekend, isValidISODate } from '../data/singaporeHolidays2026';
 import { useOfficialHolidays } from '../hooks/useOfficialHolidays';
@@ -16,9 +16,14 @@ interface ToastState {
   message: string;
 }
 
+type AppTab = 'home' | 'calendar' | 'history' | 'settings';
+
 interface LeaveContextType {
-  currentTab: 'home' | 'calendar' | 'history' | 'settings';
-  setCurrentTab: (tab: 'home' | 'calendar' | 'history' | 'settings') => void;
+  currentTab: AppTab;
+  setCurrentTab: (tab: AppTab) => void;
+  selectTabByButton: (tab: AppTab) => void;
+  tabTransitionSeq: number;
+  tabTransitionFrom: AppTab;
   
   records: LeaveRecord[];
   addRecord: (record: Omit<LeaveRecord, 'id' | 'createdAt'>) => Promise<boolean>;
@@ -160,7 +165,20 @@ const defaultSettings: UserSettings = {
 const LeaveContext = createContext<LeaveContextType | undefined>(undefined);
 
 export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [currentTab, setCurrentTab] = useState<'home' | 'calendar' | 'history' | 'settings'>('home');
+  const [currentTab, setCurrentTab] = useState<AppTab>('home');
+  const currentTabRef = useRef<AppTab>('home');
+  currentTabRef.current = currentTab;
+  const [tabTransitionSeq, setTabTransitionSeq] = useState(0);
+  const [tabTransitionFrom, setTabTransitionFrom] = useState<AppTab>('home');
+
+  const selectTabByButton = useCallback((tab: AppTab) => {
+    const prev = currentTabRef.current;
+    if (prev === tab) return;
+    currentTabRef.current = tab;
+    setTabTransitionFrom(prev);
+    setTabTransitionSeq((seq) => seq + 1);
+    setCurrentTab(tab);
+  }, []);
   
   // Calculate current date string (YYYY-MM-DD)
   const today = new Date();
@@ -775,6 +793,9 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       value={{
         currentTab,
         setCurrentTab,
+        selectTabByButton,
+        tabTransitionSeq,
+        tabTransitionFrom,
         records,
         cycleRecords,
         accountingWarning,

@@ -20,9 +20,12 @@ import { UpToDateModal } from './components/UpToDateModal';
 import { InstallAppPrompt } from './components/InstallAppPrompt';
 import { profileError } from './utils/profile';
 import { useAppUpdate } from './hooks/useAppUpdate';
+import { LiquidTabTransition } from './components/LiquidTabTransition';
+
+const TAB_ORDER = ['home', 'calendar', 'history', 'settings'] as const;
 
 const MainAppContent: React.FC = () => {
-  const { currentTab, isEditCycleModalOpen, setIsEditCycleModalOpen, settings, todayDateStr, showToast } = useLeave();
+  const { currentTab, tabTransitionSeq, tabTransitionFrom, isEditCycleModalOpen, setIsEditCycleModalOpen, settings, todayDateStr, showToast } = useLeave();
   const { hasUpdate, updateInfo, currentVersion, applyUpdate, dismissUpdate, checkForUpdate, isChecking } = useAppUpdate();
   const [isUpToDateModalOpen, setIsUpToDateModalOpen] = useState(false);
 
@@ -46,10 +49,18 @@ const MainAppContent: React.FC = () => {
         {/* Suggest Install as App when accessing via URL (auto-suppressed once installed) */}
         <InstallAppPrompt />
 
-        {currentTab === 'home' && <HomeScreen />}
-        {currentTab === 'calendar' && <CalendarScreen />}
-        {currentTab === 'history' && <HistoryScreen />}
-        {currentTab === 'settings' && <SettingsScreen onCheckForUpdate={handleCheckForUpdate} isCheckingUpdate={isChecking} currentVersion={currentVersion} />}
+        <LiquidTabTransition
+          activeKey={currentTab}
+          fromKey={tabTransitionFrom}
+          triggerSeq={tabTransitionSeq}
+          order={TAB_ORDER}
+          durationMs={380}
+        >
+          {currentTab === 'home' && <HomeScreen />}
+          {currentTab === 'calendar' && <CalendarScreen />}
+          {currentTab === 'history' && <HistoryScreen />}
+          {currentTab === 'settings' && <SettingsScreen onCheckForUpdate={handleCheckForUpdate} isCheckingUpdate={isChecking} currentVersion={currentVersion} />}
+        </LiquidTabTransition>
       </main>
 
       {/* Floating Action Button (+ Apply Leave) */}
