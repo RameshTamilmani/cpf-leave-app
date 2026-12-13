@@ -1,29 +1,23 @@
 {
-  "version": "1.1.0",
-  "releaseDate": "2026-12-09",
+  "version": "1.1.1",
+  "releaseDate": "2026-12-13",
   "highlights": [
     {
-      "title": "Overall IT Joining Date",
-      "description": "Added an optional Overall IT Joining Date in Profile Setup and Settings to calculate your Total IT Experience automatically alongside Company Experience.",
-      "icon": "event_available",
-      "color": "blue"
-    },
-    {
-      "title": "4-Way Home Profile Quadrant",
-      "description": "Redesigned the Home profile card with a color-coded 4-way grid showing Company Joined | Company Experience and Overall IT Joined | Overall IT Experience.",
-      "icon": "workspace_premium",
-      "color": "emerald"
-    },
-    {
-      "title": "Smooth Startup Spinner",
-      "description": "Added a clean loading spinner while fonts and styles initialize so the app opens smoothly without an unstyled layout flash.",
+      "title": "Opaque Startup Splash Screen",
+      "description": "Kept a solid, theme-matched loading screen in place until Android's launch animation completes and fonts, icons, and the home screen are ready underneath.",
       "icon": "progress_activity",
       "color": "amber"
+    },
+    {
+      "title": "Clean Installed App Launch",
+      "description": "Positioned the startup spinner cleanly below the launch icon and prevented the install banner from flashing briefly on installed app launch.",
+      "icon": "verified",
+      "color": "emerald"
     }
   ],
-  "releaseNotes": "Added an optional Overall IT Joining Date to calculate Total IT Experience automatically, redesigned the Home profile card into a color-coded 4-way quadrant, and added a startup loading spinner until icons and styles are ready.",
+  "releaseNotes": "Improved the startup loading screen so it hides the background cleanly until the app and launch transition finish, positions the spinner clear of the launch icon, and prevents brief install-banner flashes when opening the installed app.",
   "notesReview": {
-    "sourceHash": "241ac7fe6d97da014e18073ab8f99a7b7905b1722b8c5eb4ef4d13de2f242a27",
-    "notesHash": "ec3a75003a54fdeaabd1d5bd70c2e39e407242bdaf8ff88b9bed4e7b0c88da90"
+    "sourceHash": "8253a1c0513063caf2235ed74e0cba15c5e16fae4a7a613e26665d6286f337aa",
+    "notesHash": "aae623a4995a12f7d5b1042dc270bffe0c467f50a9e9866509d546354746957f"
   }
 }

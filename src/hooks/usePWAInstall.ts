@@ -14,6 +14,16 @@ declare global {
 const PWA_INSTALLED_KEY = 'cutisg_pwa_installed';
 const PWA_BANNER_SNOOZE_KEY = 'cutisg_pwa_banner_snooze';
 
+function checkIsStandalone(): boolean {
+  if (typeof window === 'undefined') return false;
+  const isStandaloneMedia = window.matchMedia?.('(display-mode: standalone)').matches;
+  const isFullscreenMedia = window.matchMedia?.('(display-mode: fullscreen)').matches;
+  const isIOSStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
+  const isAndroidApp = document.referrer?.includes('android-app://');
+  const isOverlay = window.matchMedia?.('(display-mode: window-controls-overlay)').matches;
+  return Boolean(isStandaloneMedia || isFullscreenMedia || isIOSStandalone || isAndroidApp || isOverlay);
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(() => {
     if (typeof window !== 'undefined' && window.__deferredPrompt) {
@@ -22,7 +32,7 @@ export function usePWAInstall() {
     return null;
   });
 
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [isInstalled, setIsInstalled] = useState<boolean>(() => checkIsStandalone());
   const [isIOS, setIsIOS] = useState(false);
   const [isAndroid, setIsAndroid] = useState(false);
   const [isSamsungBrowser, setIsSamsungBrowser] = useState(false);
@@ -31,18 +41,6 @@ export function usePWAInstall() {
   const [showGuideModal, setShowGuideModal] = useState(false);
 
   useEffect(() => {
-    // 1. Detect if running in standalone (installed PWA) mode
-    const checkIsStandalone = (): boolean => {
-      if (typeof window === 'undefined') return false;
-
-      const isStandaloneMedia = window.matchMedia('(display-mode: standalone)').matches;
-      const isIOSStandalone = (window.navigator as unknown as { standalone?: boolean }).standalone === true;
-      const isAndroidApp = document.referrer.includes('android-app://');
-      const isOverlay = window.matchMedia('(display-mode: window-controls-overlay)').matches;
-
-      return Boolean(isStandaloneMedia || isIOSStandalone || isAndroidApp || isOverlay);
-    };
-
     const standalone = checkIsStandalone();
     setIsInstalled(standalone);
 

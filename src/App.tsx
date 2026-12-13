@@ -97,55 +97,99 @@ const MainAppContent: React.FC = () => {
   );
 };
 
-const BootSpinner: React.FC = () => (
-  <div id="cutisg-boot-splash" role="status" aria-live="polite" aria-label="Loading CutiSG">
+const BootSpinner: React.FC<{ isExiting?: boolean }> = ({ isExiting = false }) => (
+  <div
+    id="cutisg-boot-splash"
+    className={isExiting ? 'is-exiting' : undefined}
+    role="status"
+    aria-live="polite"
+    aria-label="Loading CutiSG"
+  >
     <div className="cutisg-boot-ring" aria-hidden="true" />
     <span className="cutisg-boot-label">Loading CutiSG…</span>
   </div>
 );
 
+function isStandaloneLaunch(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    window.matchMedia?.('(display-mode: fullscreen)').matches ||
+    window.matchMedia?.('(display-mode: window-controls-overlay)').matches ||
+    (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
+    document.referrer?.includes('android-app://')
+  );
+}
+
 export default function App() {
-  const [isBootReady, setIsBootReady] = useState<boolean>(() => {
-    if (typeof document === 'undefined' || !('fonts' in document)) return true;
-    return (
-      document.fonts.status === 'loaded' &&
+  const [bootPhase, setBootPhase] = useState<'visible' | 'exiting' | 'done'>(() => {
+    if (typeof document === 'undefined' || !('fonts' in document)) return 'done';
+    if (isStandaloneLaunch()) return 'visible';
+    return document.fonts.status === 'loaded' &&
       document.fonts.check('24px "Material Symbols Outlined Variable"')
-    );
+      ? 'done'
+      : 'visible';
   });
 
   useEffect(() => {
     if (typeof document === 'undefined') return;
+    if (bootPhase === 'done') {
+      document.documentElement.classList.remove('fonts-pending');
+      return;
+    }
+
     let active = true;
-    const finish = () => {
+    const standalone = isStandaloneLaunch();
+    let holdTimer: number | undefined;
+    let fadeTimer: number | undefined;
+
+    const beginExit = () => {
       if (!active) return;
       document.documentElement.classList.remove('fonts-pending');
-      setIsBootReady(true);
+      if (!standalone) {
+        setBootPhase('done');
+        return;
+      }
+      const elapsed = typeof performance !== 'undefined' ? performance.now() : 0;
+      const minHoldRemaining = Math.max(0, 800 - Math.round(elapsed));
+      holdTimer = window.setTimeout(() => {
+        if (!active) return;
+        setBootPhase('exiting');
+        fadeTimer = window.setTimeout(() => {
+          if (!active) return;
+          setBootPhase('done');
+        }, 240);
+      }, minHoldRemaining);
     };
-    const fallbackTimer = window.setTimeout(finish, 1500);
+
+    const fallbackTimer = window.setTimeout(beginExit, 1800);
     const fontApi = 'fonts' in document ? document.fonts : null;
     if (!fontApi) {
-      finish();
+      beginExit();
     } else {
       Promise.allSettled([
         fontApi.load('24px "Material Symbols Outlined Variable"'),
         fontApi.load('400 14px "Inter"'),
         fontApi.load('600 14px "Inter"'),
         fontApi.ready,
-      ]).then(finish);
+      ]).then(() => {
+        window.clearTimeout(fallbackTimer);
+        beginExit();
+      });
     }
+
     return () => {
       active = false;
       window.clearTimeout(fallbackTimer);
+      if (holdTimer !== undefined) window.clearTimeout(holdTimer);
+      if (fadeTimer !== undefined) window.clearTimeout(fadeTimer);
     };
   }, []);
-
-  if (!isBootReady) {
-    return <BootSpinner />;
-  }
 
   return (
     <LeaveProvider>
       <MainAppContent />
+      {bootPhase !== 'done' && <BootSpinner isExiting={bootPhase === 'exiting'} />}
     </LeaveProvider>
   );
 }
