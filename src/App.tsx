@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { LeaveProvider, useLeave } from './context/LeaveContext';
 import { Header } from './components/Header';
 import { BottomNav } from './components/BottomNav';
@@ -97,7 +97,52 @@ const MainAppContent: React.FC = () => {
   );
 };
 
+const BootSpinner: React.FC = () => (
+  <div id="cutisg-boot-splash" role="status" aria-live="polite" aria-label="Loading CutiSG">
+    <div className="cutisg-boot-ring" aria-hidden="true" />
+    <span className="cutisg-boot-label">Loading CutiSG…</span>
+  </div>
+);
+
 export default function App() {
+  const [isBootReady, setIsBootReady] = useState<boolean>(() => {
+    if (typeof document === 'undefined' || !('fonts' in document)) return true;
+    return (
+      document.fonts.status === 'loaded' &&
+      document.fonts.check('24px "Material Symbols Outlined Variable"')
+    );
+  });
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    let active = true;
+    const finish = () => {
+      if (!active) return;
+      document.documentElement.classList.remove('fonts-pending');
+      setIsBootReady(true);
+    };
+    const fallbackTimer = window.setTimeout(finish, 1500);
+    const fontApi = 'fonts' in document ? document.fonts : null;
+    if (!fontApi) {
+      finish();
+    } else {
+      Promise.allSettled([
+        fontApi.load('24px "Material Symbols Outlined Variable"'),
+        fontApi.load('400 14px "Inter"'),
+        fontApi.load('600 14px "Inter"'),
+        fontApi.ready,
+      ]).then(finish);
+    }
+    return () => {
+      active = false;
+      window.clearTimeout(fallbackTimer);
+    };
+  }, []);
+
+  if (!isBootReady) {
+    return <BootSpinner />;
+  }
+
   return (
     <LeaveProvider>
       <MainAppContent />

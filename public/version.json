@@ -13,11 +13,17 @@
       "description": "Redesigned the Home profile card with a color-coded 4-way grid showing Company Joined | Company Experience and Overall IT Joined | Overall IT Experience.",
       "icon": "workspace_premium",
       "color": "emerald"
+    },
+    {
+      "title": "Smooth Startup Spinner",
+      "description": "Added a clean loading spinner while fonts and styles initialize so the app opens smoothly without an unstyled layout flash.",
+      "icon": "progress_activity",
+      "color": "amber"
     }
   ],
-  "releaseNotes": "Added an optional Overall IT Joining Date to calculate Total IT Experience automatically and redesigned the Home profile card into a color-coded 4-way quadrant for Company and Overall IT details.",
+  "releaseNotes": "Added an optional Overall IT Joining Date to calculate Total IT Experience automatically, redesigned the Home profile card into a color-coded 4-way quadrant, and added a startup loading spinner until icons and styles are ready.",
   "notesReview": {
-    "sourceHash": "6bd36fc9f42278c0f54dabd2c8d1edc6177a31eacbaeb304c987f536c9e83db7",
-    "notesHash": "7c69f96301010a7a524fc6300d73470d5ca5128dfb93c662bf047f839aecf2bf"
+    "sourceHash": "241ac7fe6d97da014e18073ab8f99a7b7905b1722b8c5eb4ef4d13de2f242a27",
+    "notesHash": "ec3a75003a54fdeaabd1d5bd70c2e39e407242bdaf8ff88b9bed4e7b0c88da90"
   }
 }
