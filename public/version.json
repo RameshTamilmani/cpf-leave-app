@@ -1,23 +1,23 @@
 {
   "version": "1.1.2",
-  "releaseDate": "2026-12-13",
+  "releaseDate": "2026-12-16",
   "highlights": [
     {
-      "title": "Curved Multi-Wave Liquid Transitions",
-      "description": "Clicking a tab button across Home, Calendar, History, and Settings now sweeps a curved, bulging liquid wave crest with a soft foam highlight across the screen.",
-      "icon": "waves",
+      "title": "Frosted Glass Spinner Transitions",
+      "description": "Switching tabs across Home, Calendar, History, and Settings now rotates through a sleek 3D frosted glass spinner effect.",
+      "icon": "autorenew",
       "color": "blue"
     },
     {
-      "title": "Elastic Liquid Tab Pill",
-      "description": "Added an elastic sliding liquid indicator behind active navigation tabs that stretches cleanly on mobile and desktop—even during rapid taps.",
-      "icon": "auto_awesome",
+      "title": "Slide-to-Spin Tab Navigation",
+      "description": "Slide left or right on any screen to spin the glass dial directly into the next or previous tab, paired with a frosted glass active indicator.",
+      "icon": "swipe",
       "color": "emerald"
     }
   ],
-  "releaseNotes": "Introduced button-triggered curved liquid wave transitions with a flowing gradient crest across screens and an elastic sliding liquid pill indicator in the navigation bar.",
+  "releaseNotes": "Replaced the previous tab effect with a 3D frosted glass spinner transition and slide-to-spin tab navigation, complete with a smooth frosted glass navigation pill.",
   "notesReview": {
-    "sourceHash": "7c0fc3e5d2efb15cc7c9bb935a14632d1efce6b34eb74709c858cf8c0df5c55b",
-    "notesHash": "8626478edb9389ce361c081eefa21b61bba9aabb532efc209673da552a269e47"
+    "sourceHash": "9fb3dfe8c3f7721f39856135da0ded9ced65be67db4eb82fd7a38db43be77419",
+    "notesHash": "fc2d7d0376eef760ba20fc4e015064c01c7b2687f2c2be97bd25103df124673e"
   }
 }

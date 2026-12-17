@@ -1,14 +1,13 @@
 import React, { useRef } from 'react';
 import { useLeave } from '../context/LeaveContext';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { LiquidNavPill } from './LiquidNavPill';
+import { GlassNavPill } from './GlassNavPill';
 
 export const Header: React.FC = () => {
   const {
     settings,
     currentTab,
     setCurrentTab,
-    selectTabByButton,
     openApplyModal
   } = useLeave();
 
@@ -54,7 +53,7 @@ export const Header: React.FC = () => {
           aria-label="Desktop Navigation"
           className="hidden md:flex relative items-center gap-1 bg-surface-container-low px-1.5 py-1 rounded-full border border-surface-container"
         >
-          <LiquidNavPill
+          <GlassNavPill
             activeIndex={activeIndex}
             totalCount={navTabs.length}
             containerRef={desktopNavRef}
@@ -70,7 +69,7 @@ export const Header: React.FC = () => {
                   desktopTabRefs.current[idx] = el;
                 }}
                 type="button"
-                onClick={() => selectTabByButton(tab.id)}
+                onClick={() => setCurrentTab(tab.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className={`relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                   isActive
