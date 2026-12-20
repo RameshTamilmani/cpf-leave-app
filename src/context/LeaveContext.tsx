@@ -94,9 +94,10 @@ interface LeaveContextType {
     initialType?: LeaveType;
     initialStatus?: LeaveStatus;
     initialDate?: string;
+    initialEndDate?: string;
     editingRecord?: LeaveRecord;
   };
-  openApplyModal: (config?: { editingRecord?: LeaveRecord; initialType?: LeaveType; initialStatus?: LeaveStatus; initialDate?: string }) => void;
+  openApplyModal: (config?: { editingRecord?: LeaveRecord; initialType?: LeaveType; initialStatus?: LeaveStatus; initialDate?: string; initialEndDate?: string }) => void;
   closeApplyModal: () => void;
   
   isHolidaysModalOpen: boolean;
@@ -182,6 +183,7 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     initialType?: LeaveType;
     initialStatus?: LeaveStatus;
     initialDate?: string;
+    initialEndDate?: string;
     editingRecord?: LeaveRecord;
   }>({ isOpen: false });
 
@@ -383,13 +385,14 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setSettings((prev) => ({ ...prev, ...normalized }));
   };
 
-  const openApplyModal = (config?: { editingRecord?: LeaveRecord; initialType?: LeaveType; initialStatus?: LeaveStatus; initialDate?: string }) => {
+  const openApplyModal = (config?: { editingRecord?: LeaveRecord; initialType?: LeaveType; initialStatus?: LeaveStatus; initialDate?: string; initialEndDate?: string }) => {
     setApplyModalConfig({
       isOpen: true,
       editingRecord: config?.editingRecord,
       initialType: config?.initialType || 'AL',
       initialStatus: config?.initialStatus || 'planned',
-      initialDate: config?.initialDate || selectedCalendarDate
+      initialDate: config?.initialDate || selectedCalendarDate,
+      initialEndDate: config?.initialEndDate
     });
   };
 

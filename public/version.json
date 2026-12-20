@@ -10,7 +10,7 @@
     },
     {
       "title": "Long-Weekend Optimizer & Calendar Quick-Book",
-      "description": "Discover upcoming 3–5+ day breaks from Singapore public holidays, pre-fill bridge leave dates with one tap, and book directly from any working day selected in Calendar.",
+      "description": "Discover upcoming 3–5+ day breaks from Singapore public holidays, pre-fill the full start-to-end bridge leave date range with one tap, and book directly from any working day selected in Calendar.",
       "icon": "luggage",
       "color": "blue"
     },
@@ -27,9 +27,9 @@
       "color": "amber"
     }
   ],
-  "releaseNotes": "v1.2.0 introduces a unified teal–cyan–indigo visual refresh across all screens and modals, Long-Weekend Optimizer with one-tap planning, Calendar quick-book, History search/filters/monthly breakdown chart, Comp-Off 30-day expiry alerts, Full JSON backup & restore with preview, and RFC-5545 .ics calendar export.",
+  "releaseNotes": "v1.2.0 introduces a unified teal–cyan–indigo visual refresh across all screens and modals, Long-Weekend Optimizer with full bridge date-range pre-fill, Calendar quick-book, History search/filters/monthly breakdown chart, Comp-Off 30-day expiry alerts, Full JSON backup & restore with preview, and RFC-5545 .ics calendar export.",
   "notesReview": {
-    "sourceHash": "c93d06ef78d084e00fc50008c534c1784422c8877be2de03dcacf375200cb87e",
-    "notesHash": "b0196681df4c779ff92359b323714aa2069a35c648306c5f2eb460f47b5f7faa"
+    "sourceHash": "07cdfea58b4c65619a8eb8c4a16fc931d06899eec21c9d28957efb23ac9def40",
+    "notesHash": "0c6930be62d9aee262c03dcde0d6450af84777d86115ab879b2e7285b135eef0"
   }
 }

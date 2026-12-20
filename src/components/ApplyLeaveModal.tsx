@@ -67,8 +67,9 @@ export const ApplyLeaveModal: React.FC = () => {
 
       // Default to initial date or current date
       const initial = original?.startDate || applyModalConfig.initialDate || todayDateStr;
+      const initialEnd = original?.endDate || applyModalConfig.initialEndDate || initial;
       setStartDate(initial);
-      setEndDate(original?.endDate || initial);
+      setEndDate(initialEnd >= initial ? initialEnd : initial);
       setDurationMode(original?.startDate===original?.endDate&&original?.halfDay==='am'?'half-am':original?.startDate===original?.endDate&&original?.halfDay==='pm'?'half-pm':'full');
       setHalfDayDate(original?.halfDayDate || '');
       setHalfDaySession(original?.halfDay==='am'||original?.halfDay==='pm'?original.halfDay:'');

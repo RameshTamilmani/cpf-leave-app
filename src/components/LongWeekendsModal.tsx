@@ -54,10 +54,12 @@ export const LongWeekendsModal: React.FC = () => {
 
   const handlePlanBreak = (bridgeDates: string[], fallbackDate: string) => {
     setIsLongWeekendsModalOpen(false);
+    const sorted = [...bridgeDates].sort();
     openApplyModal({
       initialType: 'AL',
       initialStatus: 'planned',
-      initialDate: bridgeDates[0] || fallbackDate,
+      initialDate: sorted[0] || fallbackDate,
+      initialEndDate: sorted.length > 0 ? sorted[sorted.length - 1] : undefined,
     });
   };
 
