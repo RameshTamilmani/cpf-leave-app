@@ -1,6 +1,6 @@
 # CutiSG Deployment and Verification
 
-Reviewed 13 December 2026. This project builds an installable web PWA, not an APK/AAB. Current version is **1.1.2**; update version only when requested.
+Reviewed 20 December 2026. This project builds an installable web PWA, not an APK/AAB. Current version is **1.1.3**; update version only when requested.
 
 ## Build Requirements
 
@@ -75,7 +75,7 @@ For a first migration from an old automatically updating worker, open online, cl
 
 ## Release Acceptance Checklist
 
-- Keep package.json, package-lock.json, public/version.json and generated version displays aligned at 1.1.2 unless another version bump is requested.
+- Keep package.json, package-lock.json, public/version.json and generated version displays aligned at 1.1.3 unless another version bump is requested.
 - Confirm both the clean npm install and the production build finish with exit code 0. Run the strict release:check locally; do not bypass the release-note guard or hand-edit review hashes.
 - Confirm Contact Number is required in Employee Profile/onboarding and absent from Home and the Timesheet controls.
 - Book two 0.5-day AM/PM sessions against one credit. Confirm remaining balance changes from 1 to 0.5 to 0, another date may use the same AM or PM session, and a third half day/duplicate elapsed session is blocked.

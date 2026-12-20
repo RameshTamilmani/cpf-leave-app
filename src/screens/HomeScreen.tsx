@@ -1,11 +1,13 @@
 import { TimesheetExportModal } from '../components/TimesheetExportModal';
+import { CycleWorkingDaysModal } from '../components/CycleWorkingDaysModal';
 import { LopIcon } from '../components/LopIcon';
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useLeave } from '../context/LeaveContext';
-import { formatDateDDMMYYYY } from '../data/singaporeHolidays2026';
+import { formatDateDDMMYYYY, isValidISODate } from '../data/singaporeHolidays2026';
 import { LeaveDetailModal, DetailCategory } from '../components/LeaveDetailModal';
 import { EmployeeProfileCard } from '../components/EmployeeProfileCard';
 import { generateNotifications } from '../utils/notifications';
+import { calculateCycleWorkingDaysStats, formatCycleDays } from '../utils/cycleStats';
 
 export const HomeScreen: React.FC = () => {
   const {
@@ -27,6 +29,8 @@ export const HomeScreen: React.FC = () => {
     expiredCompOffCount,
     upcomingHolidays,
     todayDateStr,
+    cycleStartDateStr,
+    cycleEndDateStr,
     settings,
     openApplyModal,
     setIsHolidaysModalOpen,
@@ -37,8 +41,30 @@ export const HomeScreen: React.FC = () => {
   } = useLeave();
 
   const [timesheetOpen,setTimesheetOpen]=useState(false);
+  const [cycleModalOpen, setCycleModalOpen] = useState(false);
   const [activeDetailCategory, setActiveDetailCategory] = useState<DetailCategory | null>(null);
   const coTotal = autoCompOffEarned + manualCompOffCredits;
+
+  const cycleStats = useMemo(
+    () =>
+      calculateCycleWorkingDaysStats(
+        cycleStartDateStr,
+        cycleEndDateStr,
+        todayDateStr,
+        allHolidays,
+        records
+      ),
+    [cycleStartDateStr, cycleEndDateStr, todayDateStr, allHolidays, records]
+  );
+
+  const formatCycleDateLabel = (iso: string) =>
+    isValidISODate(iso)
+      ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        })
+      : iso;
 
   // Show up to 8 upcoming holidays on desktop (first 4 on mobile)
   const displayedUpcomingHolidays = upcomingHolidays.slice(0, 8);
@@ -61,6 +87,76 @@ export const HomeScreen: React.FC = () => {
         {/* Left Column (Desktop): Profile, Balances, Quick Actions */}
         <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-3 w-full">
           <EmployeeProfileCard settings={settings} today={todayDateStr} onEdit={() => setCurrentTab('settings')} />
+
+          {/* Current Cycle Progress Strip (tappable for full working-day breakdown) */}
+          <button
+            type="button"
+            onClick={() => setCycleModalOpen(true)}
+            aria-label={`Current cycle ${formatCycleDateLabel(cycleStartDateStr)} to ${formatCycleDateLabel(cycleEndDateStr)}: ${formatCycleDays(cycleStats.workingDaysRemaining)} working days left, ${formatCycleDays(cycleStats.netWorkingDaysRemaining)} after planned leave. Tap for full breakdown.`}
+            className="group relative overflow-hidden w-full text-left rounded-2xl border border-teal-300/60 dark:border-teal-400/30 bg-gradient-to-br from-teal-50 via-cyan-50/75 to-indigo-50/80 dark:from-teal-950/75 dark:via-cyan-950/55 dark:to-indigo-950/70 hover:from-teal-100/80 hover:via-cyan-50 hover:to-indigo-100/75 dark:hover:from-teal-900/70 dark:hover:via-cyan-950/70 dark:hover:to-indigo-900/65 p-3 sm:p-3.5 shadow-[0_4px_18px_rgba(13,148,136,0.10),inset_0_1px_0_rgba(255,255,255,0.8)] dark:shadow-[0_6px_22px_rgba(20,184,166,0.14),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all active:scale-[0.99] cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
+          >
+            {/* Subtle luminous corner glow */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-10 -right-10 h-28 w-28 rounded-full bg-gradient-to-br from-cyan-400/20 via-indigo-400/15 to-transparent dark:from-cyan-400/18 dark:via-indigo-400/14 blur-xl"
+            />
+
+            <div className="relative flex items-center justify-between gap-2 min-w-0">
+              <div className="flex items-center gap-2 shrink-0">
+                <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 flex items-center justify-center shadow-xs">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[15px]">
+                    date_range
+                  </span>
+                </div>
+                <span className="text-xs font-bold text-slate-900 dark:text-teal-50 whitespace-nowrap">
+                  Current Cycle
+                </span>
+              </div>
+              <div className="flex items-center gap-0.5 min-w-0 text-[11px] font-medium text-teal-900/75 dark:text-teal-100/75">
+                <span className="truncate tabular-nums">
+                  {formatCycleDateLabel(cycleStartDateStr)} – {formatCycleDateLabel(cycleEndDateStr)}
+                </span>
+                <span aria-hidden="true" className="material-symbols-outlined text-[16px] shrink-0 transition-transform group-hover:translate-x-0.5">
+                  chevron_right
+                </span>
+              </div>
+            </div>
+
+            <div
+              className="relative mt-2.5 h-2 w-full rounded-full bg-slate-900/8 dark:bg-white/10 overflow-hidden shadow-inner"
+              aria-hidden="true"
+            >
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-teal-600 via-cyan-500 to-indigo-500 dark:from-teal-400 dark:via-cyan-300 dark:to-indigo-400 shadow-[0_0_10px_rgba(34,211,238,0.45)] transition-all duration-300"
+                style={{ width: `${cycleStats.elapsedPercent}%` }}
+              />
+            </div>
+
+            <div className="relative mt-2.5 grid grid-cols-2 items-start">
+              <div className="pr-3 border-r border-teal-900/12 dark:border-teal-200/15 min-w-0">
+                <p className="text-xl sm:text-2xl font-bold leading-none text-slate-900 dark:text-white tabular-nums">
+                  {formatCycleDays(cycleStats.workingDaysRemaining)}
+                </p>
+                <p className="mt-1 text-[11px] font-semibold text-teal-950/85 dark:text-teal-100/85 leading-tight">
+                  Working Days Left
+                </p>
+                <p className="text-[10px] text-teal-900/65 dark:text-cyan-100/65 leading-tight truncate">
+                  excl. weekends &amp; PH
+                </p>
+              </div>
+              <div className="pl-3 min-w-0">
+                <p className="text-xl sm:text-2xl font-bold leading-none bg-gradient-to-r from-teal-700 via-cyan-700 to-indigo-700 dark:from-teal-200 dark:via-cyan-200 dark:to-indigo-200 bg-clip-text text-transparent tabular-nums">
+                  {formatCycleDays(cycleStats.netWorkingDaysRemaining)}
+                </p>
+                <p className="mt-1 text-[11px] font-semibold text-teal-950/85 dark:text-teal-100/85 leading-tight">
+                  After Planned Leave
+                </p>
+                <p className="text-[10px] text-teal-900/65 dark:text-cyan-100/65 leading-tight truncate">
+                  Tap strip for full breakdown
+                </p>
+              </div>
+            </div>
+          </button>
 
           {/* Home Screen Greeting Ribbon - Mobile view (under profile card) */}
           {celebrationWish && (
@@ -369,6 +465,15 @@ export const HomeScreen: React.FC = () => {
   </div>
 
   {timesheetOpen && <TimesheetExportModal onClose={() => setTimesheetOpen(false)} />}
+
+  <CycleWorkingDaysModal
+    isOpen={cycleModalOpen}
+    onClose={() => setCycleModalOpen(false)}
+    stats={cycleStats}
+    alAvailable={alAvailable}
+    slAvailable={slAvailable}
+    coAvailable={coAvailable}
+  />
 
   {/* Leave Detail Modal on Balance Card Click */}
       {activeDetailCategory && (

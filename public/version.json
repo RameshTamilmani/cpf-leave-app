@@ -1,23 +1,23 @@
 {
-  "version": "1.1.2",
-  "releaseDate": "2026-12-16",
+  "version": "1.1.3",
+  "releaseDate": "2026-12-20",
   "highlights": [
     {
-      "title": "Frosted Glass Spinner Transitions",
-      "description": "Switching tabs across Home, Calendar, History, and Settings now rotates through a sleek 3D frosted glass spinner effect.",
-      "icon": "autorenew",
+      "title": "Current Cycle Working Days & Breakdown",
+      "description": "Added a tappable Current Cycle strip on Home showing cycle progress, working days left (excl. weekends & holidays), and net work days after planned leave with a full line-by-line breakdown sheet.",
+      "icon": "date_range",
       "color": "blue"
     },
     {
-      "title": "Slide-to-Spin Tab Navigation",
-      "description": "Slide left or right on any screen to spin the glass dial directly into the next or previous tab, paired with a frosted glass active indicator.",
-      "icon": "swipe",
+      "title": "Refreshed Teal–Cyan–Indigo Gradients",
+      "description": "Updated the new Current Cycle strip, progress bar, icon badge, net work days figure, breakdown summary, and close button with layered gradients for light and dark mode.",
+      "icon": "palette",
       "color": "emerald"
     }
   ],
-  "releaseNotes": "Replaced the previous tab effect with a 3D frosted glass spinner transition and slide-to-spin tab navigation, complete with a smooth frosted glass navigation pill.",
+  "releaseNotes": "Added the Current Cycle working days strip and breakdown sheet with layered teal–cyan–indigo gradient styling for light and dark mode.",
   "notesReview": {
-    "sourceHash": "9fb3dfe8c3f7721f39856135da0ded9ced65be67db4eb82fd7a38db43be77419",
-    "notesHash": "fc2d7d0376eef760ba20fc4e015064c01c7b2687f2c2be97bd25103df124673e"
+    "sourceHash": "43856380c9e657ce3d5f33e6f3c2651ca995f1a5e6408378b3ed5bcc285b306a",
+    "notesHash": "864792ab8e2a8022d5c757c1a4bfa10031ae6e8ea5db7094ebd77c8269942275"
   }
 }
