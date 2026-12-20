@@ -32,10 +32,12 @@ export const HomeScreen: React.FC = () => {
     cycleStartDateStr,
     cycleEndDateStr,
     settings,
+    availableCompOffCredits,
     openApplyModal,
     setIsHolidaysModalOpen,
     setIsCompOffModalOpen,
     setIsAddSpecialHolidayOpen,
+    setIsLongWeekendsModalOpen,
     setSelectedCalendarDate,
     setCurrentTab
   } = useLeave();
@@ -78,6 +80,21 @@ export const HomeScreen: React.FC = () => {
     todayDateStr
   );
   const celebrationWish = notifications.find((n) => n.isCelebration);
+
+  // Unused Comp-Off credits expiring within 30 days
+  const expiringCredits = useMemo(() => {
+    const todayMs = new Date(todayDateStr + 'T00:00:00').getTime();
+    return availableCompOffCredits
+      .filter((c) => c.left > 0 && c.end >= todayDateStr)
+      .map((c) => {
+        const endMs = new Date(c.end + 'T00:00:00').getTime();
+        const daysLeft = Math.round((endMs - todayMs) / 86400000);
+        return { ...c, daysLeft };
+      })
+      .filter((c) => c.daysLeft <= 30)
+      .sort((a, b) => a.daysLeft - b.daysLeft);
+  }, [availableCompOffCredits, todayDateStr]);
+  const soonestExpiry = expiringCredits[0];
 
   return (
     <div className="flex flex-col w-full px-margin md:px-8 pb-6 gap-3 max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto">
@@ -158,9 +175,52 @@ export const HomeScreen: React.FC = () => {
             </div>
           </button>
 
+          {/* Comp-Off Expiry Alert Banner (only shown when unused credit expires within 30 days) */}
+          {soonestExpiry && (
+            <div
+              role="status"
+              className="rounded-2xl border border-amber-300/80 dark:border-amber-500/35 bg-gradient-to-r from-amber-50 via-orange-50/70 to-amber-50 dark:from-amber-950/45 dark:via-orange-950/30 dark:to-amber-950/40 p-3 flex items-center justify-between gap-2.5 shadow-2xs"
+            >
+              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+                <div className="w-8 h-8 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300 flex items-center justify-center shrink-0">
+                  <span aria-hidden="true" className="material-symbols-outlined text-[18px]">
+                    timer
+                  </span>
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-amber-950 dark:text-amber-100 leading-snug">
+                    Comp-Off expiring {soonestExpiry.daysLeft === 0 ? 'today' : soonestExpiry.daysLeft === 1 ? 'tomorrow' : `in ${soonestExpiry.daysLeft} days`}
+                  </p>
+                  <p className="text-[11px] text-amber-900/80 dark:text-amber-200/80 truncate tabular-nums">
+                    {Number.isInteger(soonestExpiry.left) ? soonestExpiry.left : soonestExpiry.left.toFixed(1)}d left from {soonestExpiry.name} · ends {formatDateDDMMYYYY(soonestExpiry.end)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => openApplyModal({ initialType: 'CO' })}
+                  className="px-2.5 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Book
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsCompOffModalOpen(true)}
+                  aria-label="Open Comp-Off Ledger"
+                  className="w-7 h-7 rounded-lg bg-amber-100/80 dark:bg-amber-900/40 text-amber-900 dark:text-amber-200 flex items-center justify-center hover:bg-amber-200/80 cursor-pointer"
+                >
+                  <span aria-hidden="true" className="material-symbols-outlined text-[16px]">
+                    chevron_right
+                  </span>
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Home Screen Greeting Ribbon - Mobile view (under profile card) */}
           {celebrationWish && (
-            <div className="md:hidden p-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-primary-container/20 to-emerald-500/10 border border-amber-500/20 flex items-center gap-2 shadow-2xs">
+            <div className="md:hidden p-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500/10 via-cyan-500/10 to-emerald-500/10 border border-amber-500/20 flex items-center gap-2 shadow-2xs">
               <span className="text-base shrink-0">{celebrationWish.emoji || '🎉'}</span>
               <div className="min-w-0 flex-1">
                 <span className="text-[12px] font-bold text-on-surface block leading-tight truncate">
@@ -314,42 +374,71 @@ export const HomeScreen: React.FC = () => {
         </div>
       </section>
 
-      {/* 3. Quick Action Buttons - Leave History and Comp-off Ledger */}
+      {/* 3. Quick Action Buttons */}
       <section className="flex flex-col gap-2 mt-0.5">
         <div className="flex items-center justify-between px-1">
           <h2 className="section-heading">Quick Actions</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
           {/* Move to History Tab Button */}
           <button
+            type="button"
             onClick={() => setCurrentTab('history')}
-            className="w-full flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-surface-container hover:bg-surface-container transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
+            className="w-full flex items-center gap-2.5 p-3 rounded-2xl bg-surface-card border border-surface-container hover:border-teal-300/60 dark:hover:border-teal-400/30 hover:bg-surface-container-low transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
           >
-            <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary-fixed flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[18px]">history</span>
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">history</span>
             </div>
             <div className="min-w-0">
               <p className="text-xs font-semibold text-on-surface truncate">Leave History</p>
-              <p className="text-[10px] text-on-surface-variant truncate">View all leaves</p>
+              <p className="text-[10px] text-on-surface-variant truncate">Search &amp; filters</p>
             </div>
           </button>
 
           {/* Comp-off Ledger Button */}
           <button
+            type="button"
             onClick={() => setIsCompOffModalOpen(true)}
-            className="w-full flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-surface-container hover:bg-surface-container transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
+            className="w-full flex items-center gap-2.5 p-3 rounded-2xl bg-surface-card border border-surface-container hover:border-emerald-300/60 dark:hover:border-emerald-400/30 hover:bg-surface-container-low transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
           >
             <div className="w-8 h-8 rounded-lg bg-leave-compoff-container text-leave-compoff-on-container flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-[18px]">more_time</span>
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">more_time</span>
             </div>
             <div className="min-w-0">
               <p className="text-xs font-semibold text-on-surface truncate">Comp-off Ledger</p>
               <p className="text-[10px] text-on-surface-variant truncate">Saturday credits</p>
             </div>
           </button>
-          <button type="button" aria-label="Timesheet" onClick={() => setTimesheetOpen(true)} className="w-full flex items-center gap-2.5 p-3 rounded-xl bg-surface-container-lowest border border-surface-container hover:bg-surface-container transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]">
-            <div className="w-8 h-8 rounded-lg bg-primary-container text-on-primary-fixed flex items-center justify-center shrink-0"><span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_view</span></div>
-            <div className="min-w-0"><p className="text-xs font-semibold text-on-surface">Timesheet</p><p className="text-[10px] text-on-surface-variant">Export monthly Excel</p></div>
+
+          {/* Long Weekends Optimizer Button */}
+          <button
+            type="button"
+            onClick={() => setIsLongWeekendsModalOpen(true)}
+            className="w-full flex items-center gap-2.5 p-3 rounded-2xl bg-surface-card border border-surface-container hover:border-indigo-300/60 dark:hover:border-indigo-400/30 hover:bg-surface-container-low transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
+          >
+            <div className="w-8 h-8 rounded-lg bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 flex items-center justify-center shrink-0">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">luggage</span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-on-surface truncate">Long Weekends</p>
+              <p className="text-[10px] text-on-surface-variant truncate">Smart bridge ideas</p>
+            </div>
+          </button>
+
+          {/* Timesheet Export Button */}
+          <button
+            type="button"
+            aria-label="Timesheet"
+            onClick={() => setTimesheetOpen(true)}
+            className="w-full flex items-center gap-2.5 p-3 rounded-2xl bg-surface-card border border-surface-container hover:border-cyan-300/60 dark:hover:border-cyan-400/30 hover:bg-surface-container-low transition-all cursor-pointer text-left shadow-2xs active:scale-[0.99]"
+          >
+            <div className="w-8 h-8 rounded-lg bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 flex items-center justify-center shrink-0">
+              <span aria-hidden="true" className="material-symbols-outlined text-[18px]">table_view</span>
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-on-surface truncate">Timesheet</p>
+              <p className="text-[10px] text-on-surface-variant truncate">Export monthly Excel</p>
+            </div>
           </button>
         </div>
       </section>

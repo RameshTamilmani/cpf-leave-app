@@ -3,7 +3,7 @@ import { halfDaySummary } from '../utils/leaveDuration';
 import { LopIcon } from './LopIcon';
 import { useModalScrollLock } from '../hooks/useModalScrollLock';
 import { compOffReason } from '../utils/compOff';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useLeave } from '../context/LeaveContext';
 import { LeaveRecord, SpecialHoliday } from '../types/leave';
 import { formatDateDDMMYYYY, getShortDayName } from '../data/singaporeHolidays2026';
@@ -47,6 +47,15 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
   } = useLeave();
 
   useModalScrollLock(isOpen);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -174,34 +183,40 @@ export const LeaveDetailModal: React.FC<LeaveDetailModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/40 backdrop-blur-xs p-0 sm:p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-0 sm:p-4"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-t-3xl sm:rounded-2xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden border border-surface-container animate-in slide-in-from-bottom-6"
+        role="dialog"
+        aria-modal="true"
+        className="w-full max-w-lg md:max-w-2xl lg:max-w-3xl bg-surface-card rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col max-h-[85vh] overflow-hidden border border-surface-container animate-in slide-in-from-bottom-6"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sm:hidden flex justify-center pt-2.5 pb-0.5 shrink-0" aria-hidden="true">
+          <div className="w-10 h-1 rounded-full bg-outline-variant/60" />
+        </div>
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-surface-container bg-surface-container-low">
+        <div className="flex items-center justify-between px-4 sm:px-5 pt-3.5 sm:pt-5 pb-3.5 border-b border-teal-200/50 dark:border-teal-400/15 bg-gradient-to-br from-teal-50/90 via-cyan-50/55 to-indigo-50/65 dark:from-teal-950/70 dark:via-cyan-950/45 dark:to-indigo-950/55">
           <div className="flex items-center gap-3 min-w-0">
-            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${containerClass}`}>
+            <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${containerClass}`}>
               {category === 'LOP' ? <LopIcon size={22} /> : <span className="material-symbols-outlined text-[22px]">{icon}</span>}
             </div>
             <div className="min-w-0">
-              <h2 className="font-title-md text-title-md text-on-surface font-bold truncate">
+              <h2 className="font-title-md text-title-md text-slate-900 dark:text-teal-50 font-bold truncate">
                 {title}
               </h2>
-              <p className="font-body-sm text-body-sm text-on-surface-variant truncate">
+              <p className="font-body-sm text-body-sm text-teal-900/75 dark:text-cyan-100/75 truncate">
                 {subtitle}
               </p>
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant cursor-pointer transition-colors shrink-0"
+            className="w-9 h-9 rounded-full bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-teal-200/60 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-teal-50 cursor-pointer transition-colors shrink-0"
           >
-            <span className="material-symbols-outlined text-[18px]">close</span>
+            <span className="material-symbols-outlined text-[20px]">close</span>
           </button>
         </div>
 

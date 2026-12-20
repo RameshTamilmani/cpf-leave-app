@@ -106,18 +106,23 @@ export function TimesheetExportModal({ onClose }: { onClose: () => void }) {
       ref={dialog}
       aria-labelledby="timesheet-heading"
       onCancel={handleDialogCancel}
-      className="m-auto w-[calc(100%_-_2rem)] max-w-md md:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-2xl border border-surface-container bg-surface-card p-4 sm:p-6 text-on-surface shadow-2xl backdrop:bg-black/40 backdrop:backdrop-blur-xs"
+      className="m-auto w-[calc(100%_-_2rem)] max-w-md md:max-w-xl max-h-[92dvh] overflow-y-auto overscroll-contain rounded-3xl border border-surface-container bg-surface-card p-0 text-on-surface shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-xs"
     >
-      <div className="flex items-center justify-between gap-3 mb-4">
-        <h2 id="timesheet-heading" className="text-lg font-semibold">
-          Export Timesheet
-        </h2>
+      <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-4 bg-gradient-to-br from-teal-50/90 via-cyan-50/55 to-indigo-50/65 dark:from-teal-950/70 dark:via-cyan-950/45 dark:to-indigo-950/55 border-b border-teal-200/50 dark:border-teal-400/15">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 flex items-center justify-center shrink-0 shadow-sm">
+            <span aria-hidden="true" className="material-symbols-outlined text-[20px]">table_view</span>
+          </div>
+          <h2 id="timesheet-heading" className="text-base font-bold text-slate-900 dark:text-teal-50 truncate">
+            Export Timesheet
+          </h2>
+        </div>
         <button
           type="button"
           aria-label="Close Timesheet"
           onClick={onClose}
           disabled={exporting}
-          className="w-8 h-8 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center cursor-pointer hover:bg-surface-container-high transition-colors"
+          className="w-9 h-9 rounded-full bg-white/75 dark:bg-white/10 hover:bg-white dark:hover:bg-white/18 border border-teal-200/60 dark:border-white/15 text-slate-700 dark:text-teal-50 flex items-center justify-center cursor-pointer transition-colors shrink-0"
         >
           <span aria-hidden="true" className="material-symbols-outlined text-[20px]">
             close
@@ -125,7 +130,7 @@ export function TimesheetExportModal({ onClose }: { onClose: () => void }) {
         </button>
       </div>
 
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-3.5 p-4 sm:p-5">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="timesheet-month" className="text-sm font-medium text-on-surface">
             Timesheet Month
@@ -342,7 +347,7 @@ export function TimesheetExportModal({ onClose }: { onClose: () => void }) {
           type="button"
           disabled={exporting || !month}
           onClick={download}
-          className="self-start rounded-full bg-primary text-on-primary text-sm font-semibold px-5 py-2.5 disabled:opacity-50 cursor-pointer hover:opacity-95 transition-all shadow-xs"
+          className="w-full sm:w-auto self-start rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 text-sm font-bold px-5 h-11 disabled:opacity-50 cursor-pointer hover:opacity-95 transition-all shadow-sm"
         >
           {exporting ? 'Exporting…' : 'Export Timesheet'}
         </button>

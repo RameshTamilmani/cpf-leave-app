@@ -10,6 +10,7 @@ import { LeaveRecord, UserSettings, LeaveType, LeaveStatus, PublicHoliday, Speci
 import { ALL_GAZETTED_HOLIDAYS, addDaysToDate, formatDateDDMMYYYY, parseDDMMYYYYToISO, isWeekend, isValidISODate } from '../data/singaporeHolidays2026';
 import { useOfficialHolidays } from '../hooks/useOfficialHolidays';
 import { mergeHolidaySources } from '../utils/officialHolidays';
+import type { FullAppBackup } from '../utils/fullBackup';
 
 interface ToastState {
   show: boolean;
@@ -111,6 +112,9 @@ interface LeaveContextType {
   isEditCycleModalOpen: boolean;
   setIsEditCycleModalOpen: (open: boolean) => void;
 
+  isLongWeekendsModalOpen: boolean;
+  setIsLongWeekendsModalOpen: (open: boolean) => void;
+
   selectedCalendarDate: string;
   setSelectedCalendarDate: (date: string) => void;
   
@@ -122,6 +126,7 @@ interface LeaveContextType {
   // Actions
   exportCSV: () => void;
   restoreCSV: (csvStr: string, expected?: string) => Promise<boolean>;
+  restoreFullBackup: (backup: FullAppBackup) => Promise<boolean>;
   resetAllData: () => Promise<boolean>;
   resetEntireAppToDefaults: () => Promise<boolean>;
   resetCycleWithWarningConfirm: (newCycleSettings: Partial<UserSettings>) => Promise<boolean>;
@@ -184,6 +189,7 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [isCompOffModalOpen, setIsCompOffModalOpen] = useState(false);
   const [isAddSpecialHolidayOpen, setIsAddSpecialHolidayOpen] = useState(false);
   const [isEditCycleModalOpen, setIsEditCycleModalOpen] = useState(false);
+  const [isLongWeekendsModalOpen, setIsLongWeekendsModalOpen] = useState(false);
 
   // Persistence in localStorage
   const [settings, setSettings] = useState<UserSettings>(() => {
@@ -710,6 +716,38 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } catch(error) {showToast(error instanceof Error?error.message:'The backup could not be restored.');return false;}
   };
 
+  // Restore a validated full CutiSG JSON backup (settings, records, special holidays, manual comp-off credits)
+  const restoreFullBackup = async (backup: FullAppBackup): Promise<boolean> => {
+    try {
+      const mergedSettings: UserSettings = {
+        ...defaultSettings,
+        ...backup.settings,
+        alEntitlement: 12,
+        slEntitlement: 12,
+      };
+      const sortedRecords = [...backup.records].sort((a, b) => b.startDate.localeCompare(a.startDate));
+      const saved = await commitRecords(() => sortedRecords);
+      if (!saved) return false;
+      setSettings(mergedSettings);
+      setSpecialHolidays(backup.specialHolidays);
+      setManualCompOffCredits(backup.manualCompOffCredits);
+      try {
+        localStorage.setItem('cutisg_settings', JSON.stringify(mergedSettings));
+        localStorage.setItem('cutisg_special_holidays', JSON.stringify(backup.specialHolidays));
+        localStorage.setItem('cutisg_manual_compoff', String(backup.manualCompOffCredits));
+      } catch (e) {
+        console.error(e);
+      }
+      showToast(
+        `Backup restored: ${sortedRecords.length} record${sortedRecords.length !== 1 ? 's' : ''}, ${backup.specialHolidays.length} special holiday${backup.specialHolidays.length !== 1 ? 's' : ''}.`
+      );
+      return true;
+    } catch (error) {
+      showToast(error instanceof Error ? error.message : 'Full backup could not be restored.');
+      return false;
+    }
+  };
+
   // "Reset All Leave Data": deletes ONLY the leave records, preserving user profile info
   const resetAllData = async () => {
     if(!await commitRecords(()=>[]))return false;
@@ -844,6 +882,8 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setIsAddSpecialHolidayOpen,
         isEditCycleModalOpen,
         setIsEditCycleModalOpen,
+        isLongWeekendsModalOpen,
+        setIsLongWeekendsModalOpen,
         selectedCalendarDate,
         setSelectedCalendarDate,
         toast,
@@ -851,6 +891,7 @@ export const LeaveProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         dismissToast,
         exportCSV,
         restoreCSV,
+        restoreFullBackup,
         resetAllData,
         resetCycleWithWarningConfirm,
       }}

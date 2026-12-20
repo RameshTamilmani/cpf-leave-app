@@ -17,7 +17,7 @@ export const EmployeeProfileCard: React.FC<{ settings: UserSettings; today: stri
   const hasOverallItDate = Boolean(settings.itCareerStartDate && isValidISODate(settings.itCareerStartDate));
 
   return (
-    <section aria-label="Employee profile" data-tenure={tier} className="rounded-2xl border border-primary/20 bg-surface-card p-3.5 sm:p-4 shadow-xs overflow-hidden">
+    <section aria-label="Employee profile" data-tenure={tier} className="rounded-2xl border border-teal-200/70 dark:border-teal-400/20 bg-surface-card p-3.5 sm:p-4 shadow-[0_4px_18px_rgba(13,148,136,0.06)] dark:shadow-[0_4px_20px_rgba(0,0,0,0.22)] overflow-hidden">
       <div className="flex items-center gap-3">
         <div data-testid="profile-ring" className={`relative w-14 h-14 rounded-full ring-2 ring-offset-2 ring-offset-surface-card shrink-0 ${colors.ring}`}>
           {settings.avatarUrl ? <img src={settings.avatarUrl} alt={settings.userName || 'Employee'} className="w-full h-full rounded-full object-cover" />

@@ -8,6 +8,14 @@ import { ImageCropModal } from '../components/ImageCropModal';
 import { isValidISODate, formatDateDDMMYYYY } from '../data/singaporeHolidays2026';
 import { profileError } from '../utils/profile';
 import { DatePickerField } from '../components/DatePickerField';
+import {
+  buildFullBackup,
+  serializeFullBackup,
+  validateFullBackup,
+  triggerDownload,
+  type FullAppBackup,
+} from '../utils/fullBackup';
+import { buildICSContent } from '../utils/icsExport';
 
 interface SettingsScreenProps { onCheckForUpdate: () => Promise<void>; isCheckingUpdate: boolean; currentVersion: string; }
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate, isCheckingUpdate, currentVersion }) => {
@@ -18,6 +26,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
     updateSettings,
     exportCSV,
     restoreCSV,
+    restoreFullBackup,
+    manualCompOffCredits,
     resetAllData,
     resetEntireAppToDefaults,
     setIsEditCycleModalOpen,
@@ -55,9 +65,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
 
   const [restoreWarning, setRestoreWarning] = useState('');
   const [pendingRestore,setPendingRestore] = useState<{content:string;count:number;snapshot:string}|null>(null);
+  const [pendingFullBackup, setPendingFullBackup] = useState<FullAppBackup | null>(null);
+  const [fullBackupWarning, setFullBackupWarning] = useState('');
   const [restoring,setRestoring] = useState(false);
-  useModalScrollLock(!!pendingRestore);
+  useModalScrollLock(!!pendingRestore || !!pendingFullBackup);
   const csvInputRef = useRef<HTMLInputElement>(null);
+  const jsonInputRef = useRef<HTMLInputElement>(null);
   const avatarInputRef = useRef<HTMLInputElement>(null);
 
   // Sync draft state if settings change outside
@@ -143,23 +156,98 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
     reader.readAsText(file);
   };
 
+  const handleExportFullBackup = () => {
+    const backup = buildFullBackup(settings, records, customSpecialHolidays, manualCompOffCredits);
+    const json = serializeFullBackup(backup);
+    triggerDownload(json, `CutiSG_Full_Backup_${todayDateStr}.json`, 'application/json;charset=utf-8');
+    showToast('Full JSON backup exported.');
+  };
+
+  const handleFullBackupUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setFullBackupWarning('');
+    if (file.size > 10 * 1024 * 1024) {
+      setFullBackupWarning('Backup file must be under 10MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const content = typeof reader.result === 'string' ? reader.result : '';
+      try {
+        const validated = validateFullBackup(content);
+        setPendingFullBackup(validated);
+      } catch (err) {
+        setFullBackupWarning(err instanceof Error ? err.message : 'Invalid backup file. No data was changed.');
+      }
+    };
+    reader.onerror = () => setFullBackupWarning('Could not read this file. Please choose it again.');
+    reader.readAsText(file);
+  };
+
+  const handleExportICS = () => {
+    const ics = buildICSContent(records, allHolidays, { includeHolidays: true });
+    triggerDownload(ics, `CutiSG_All_${todayDateStr.slice(0, 4)}.ics`, 'text/calendar;charset=utf-8');
+    showToast('Exported full calendar (.ics).');
+  };
+
   const activeYearSpan = `${cycleStartDateStr.slice(0, 4)}–${cycleEndDateStr.slice(0, 4)}`;
 
   return (
     <div className="flex flex-col w-full px-margin md:px-8 space-y-space-md max-w-xl md:max-w-6xl lg:max-w-7xl mx-auto pb-8">
+      {pendingFullBackup && (
+        <div role="dialog" aria-modal="true" aria-labelledby="full-restore-title" className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="w-full max-w-sm rounded-3xl bg-surface-card border border-surface-container p-5 space-y-4 shadow-2xl">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 flex items-center justify-center shrink-0">
+                <span aria-hidden="true" className="material-symbols-outlined text-[20px]">restore</span>
+              </div>
+              <h2 id="full-restore-title" className="text-base font-bold text-on-surface">Restore Full Backup?</h2>
+            </div>
+            <div className="rounded-2xl bg-surface-container-low border border-surface-container p-3 space-y-1.5 text-xs text-on-surface-variant tabular-nums">
+              <p>Profile: <strong className="text-on-surface">{pendingFullBackup.settings.userName || 'Not set'}</strong></p>
+              <p>Leave Records: <strong className="text-on-surface">{pendingFullBackup.records.length}</strong></p>
+              <p>Special Holidays: <strong className="text-on-surface">{pendingFullBackup.specialHolidays.length}</strong></p>
+              <p>Manual Comp-Off Credits: <strong className="text-on-surface">{pendingFullBackup.manualCompOffCredits}</strong></p>
+            </div>
+            <p className="text-xs text-on-surface-variant leading-relaxed">
+              This replaces your current profile, settings, leave history, and custom holidays. Export a fresh backup first if needed.
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" disabled={restoring} onClick={() => setPendingFullBackup(null)} className="rounded-xl bg-surface-container px-3 py-2.5 text-sm font-semibold cursor-pointer">Cancel</button>
+              <button
+                type="button"
+                disabled={restoring}
+                onClick={async () => {
+                  setRestoring(true);
+                  const saved = await restoreFullBackup(pendingFullBackup);
+                  setRestoring(false);
+                  setPendingFullBackup(null);
+                  if (!saved) setFullBackupWarning('Restore was not applied. Please try again.');
+                }}
+                className="rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 px-3 py-2.5 text-sm font-bold cursor-pointer"
+              >
+                {restoring ? 'Restoring…' : 'Restore All'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {pendingRestore && <div role="dialog" aria-modal="true" aria-labelledby="restore-title" className="fixed inset-0 z-60 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-        <div className="w-full max-w-sm rounded-2xl bg-surface-card border border-surface-container p-5 space-y-4 shadow-2xl">
+        <div className="w-full max-w-sm rounded-3xl bg-surface-card border border-surface-container p-5 space-y-4 shadow-2xl">
           <h2 id="restore-title" className="text-base font-bold text-on-surface">Replace Leave Records?</h2>
           <p className="text-sm text-on-surface-variant">Restore {pendingRestore.count} leave record{pendingRestore.count===1?'':'s'} from this file. This replaces your {records.length} existing record{records.length===1?'':'s'}. Your profile and settings are kept.</p>
           <p className="text-xs text-on-surface-variant">Export your current records first if you need a backup.</p>
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" disabled={restoring} onClick={()=>setPendingRestore(null)} className="rounded-full bg-surface-container px-3 py-2.5 text-sm font-semibold cursor-pointer">Cancel</button>
+            <button type="button" disabled={restoring} onClick={()=>setPendingRestore(null)} className="rounded-xl bg-surface-container px-3 py-2.5 text-sm font-semibold cursor-pointer">Cancel</button>
             <button type="button" disabled={restoring} onClick={async()=>{
               setRestoring(true);
               const saved=await restoreCSV(pendingRestore.content,pendingRestore.snapshot);
               setRestoring(false);setPendingRestore(null);
               if(!saved)setRestoreWarning('Restore was not applied. Check the warning, then select the file again.');
-            }} className="rounded-full bg-primary text-on-primary px-3 py-2.5 text-sm font-semibold cursor-pointer">{restoring?'Restoring…':'Replace & Restore'}</button>
+            }} className="rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 px-3 py-2.5 text-sm font-bold cursor-pointer">{restoring?'Restoring…':'Replace & Restore'}</button>
           </div>
         </div>
       </div>}
@@ -668,6 +756,66 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
           </div>
           {restoreWarning && <p role="alert" className="text-sm text-error leading-relaxed">{restoreWarning}</p>}
 
+          <div className="h-[1px] bg-surface-container" />
+
+          {/* Full App Backup (JSON) */}
+          <div className="flex items-center justify-between gap-2 py-2">
+            <div className="flex items-center gap-space-sm min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 flex items-center justify-center shrink-0 shadow-xs">
+                <span className="material-symbols-outlined text-[20px]">backup</span>
+              </div>
+              <div className="min-w-0">
+                <p className="font-title-sm text-title-sm text-on-surface font-semibold">Full App Backup</p>
+                <p className="font-body-sm text-body-sm text-on-surface-variant text-xs">Profile, settings, holidays &amp; leaves (JSON)</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={handleExportFullBackup}
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 text-xs font-bold hover:opacity-95 active:scale-95 transition-all cursor-pointer shadow-xs"
+              >
+                Backup
+              </button>
+              <button
+                type="button"
+                onClick={() => jsonInputRef.current?.click()}
+                className="px-3 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Restore
+              </button>
+              <input
+                type="file"
+                ref={jsonInputRef}
+                onChange={handleFullBackupUpload}
+                accept=".json,application/json"
+                className="hidden"
+              />
+            </div>
+          </div>
+          {fullBackupWarning && <p role="alert" className="text-sm text-error leading-relaxed">{fullBackupWarning}</p>}
+
+          <div className="h-[1px] bg-surface-container" />
+
+          {/* Export Calendar (.ics) */}
+          <div className="flex items-center justify-between gap-2 py-2">
+            <div className="flex items-center gap-space-sm min-w-0">
+              <div className="w-10 h-10 rounded-xl bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[20px]">calendar_add_on</span>
+              </div>
+              <div className="min-w-0">
+                <p className="font-title-sm text-title-sm text-on-surface font-semibold">Export Calendar (.ics)</p>
+                <p className="font-body-sm text-body-sm text-on-surface-variant text-xs">For Google, Apple &amp; Outlook Calendar</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={handleExportICS}
+              className="px-3.5 py-1.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold transition-colors cursor-pointer shrink-0"
+            >
+              Export
+            </button>
+          </div>
 
           <div className="h-[1px] bg-surface-container" />
 
@@ -736,7 +884,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onCheckForUpdate
             type="button"
             disabled={isCheckingUpdate}
             onClick={() => void onCheckForUpdate()}
-            className="shrink-0 rounded-full px-3.5 py-2 bg-primary text-on-primary text-xs font-semibold hover:opacity-95 active:scale-95 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
+            className="shrink-0 rounded-xl px-3.5 py-2 bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 text-white dark:text-slate-950 text-xs font-bold hover:opacity-95 active:scale-95 transition-all shadow-xs disabled:opacity-50 cursor-pointer"
           >
             {isCheckingUpdate ? 'Checking…' : 'Check for updates'}
           </button>

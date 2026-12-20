@@ -1,4 +1,4 @@
-# CutiSG — Singapore Leave Tracker (v1.1.3)
+# CutiSG — Singapore Leave Tracker (v1.2.0)
 
 CutiSG (“Cuti” means leave) is a personal leave and Singapore public holiday tracker. It is an installable Progressive Web App (PWA), not an Android APK/AAB. Its fixed allocations and Comp-Off rules are app defaults; confirm your employer's policy. It does not approve leave requests or certify legal entitlement.
 
@@ -47,7 +47,7 @@ The complete production app, local fonts and icons become available offline afte
 
 ## Updates and Version
 
-Version is **1.1.3**. package.json is canonical; shared build metadata supplies Settings, About, update dialogs and the worker. Each production build also has a unique build ID, so deployments with the same version label remain detectable.
+Version is **1.2.0**. package.json is canonical; shared build metadata supplies Settings, About, update dialogs and the worker. Each production build also has a unique build ID, so deployments with the same version label remain detectable.
 
 The complete update downloads before it is offered. Update Now approves it; Later postpones the prompt for six hours and retains the approved offline release. Settings → App Updates → Check for updates bypasses that snooze. Release notes come from public/version.json and must be rewritten in plain language for each change; they are not generated from code.
 

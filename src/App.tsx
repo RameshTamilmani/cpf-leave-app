@@ -9,6 +9,7 @@ import { PublicHolidaysModal } from './components/PublicHolidaysModal';
 import { CompOffModal } from './components/CompOffModal';
 import { AddSpecialHolidayModal } from './components/AddSpecialHolidayModal';
 import { EditCycleModal } from './components/EditCycleModal';
+import { LongWeekendsModal } from './components/LongWeekendsModal';
 import { OnboardingModal } from './components/OnboardingModal';
 import { HomeScreen } from './screens/HomeScreen';
 import { CalendarScreen } from './screens/CalendarScreen';
@@ -82,6 +83,7 @@ const MainAppContent: React.FC = () => {
         isOpen={isEditCycleModalOpen}
         onClose={() => setIsEditCycleModalOpen(false)}
       />
+      <LongWeekendsModal />
 
 
 

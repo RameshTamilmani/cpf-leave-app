@@ -1,23 +1,35 @@
 {
-  "version": "1.1.3",
+  "version": "1.2.0",
   "releaseDate": "2026-12-20",
   "highlights": [
     {
-      "title": "Current Cycle Working Days & Breakdown",
-      "description": "Added a tappable Current Cycle strip on Home showing cycle progress, working days left (excl. weekends & holidays), and net work days after planned leave with a full line-by-line breakdown sheet.",
-      "icon": "date_range",
+      "title": "Unified Teal–Cyan–Indigo Visual Refresh",
+      "description": "Refreshed Home, Calendar, History, Settings, navigation pill, and all modal sheets with layered teal–cyan–indigo gradient headers, cleaner tonal surfaces, grab handles, and Escape-to-close support.",
+      "icon": "palette",
+      "color": "emerald"
+    },
+    {
+      "title": "Long-Weekend Optimizer & Calendar Quick-Book",
+      "description": "Discover upcoming 3–5+ day breaks from Singapore public holidays, pre-fill bridge leave dates with one tap, and book directly from any working day selected in Calendar.",
+      "icon": "luggage",
       "color": "blue"
     },
     {
-      "title": "Refreshed Teal–Cyan–Indigo Gradients",
-      "description": "Updated the new Current Cycle strip, progress bar, icon badge, net work days figure, breakdown summary, and close button with layered gradients for light and dark mode.",
-      "icon": "palette",
-      "color": "emerald"
+      "title": "History Search, Filters, Monthly Chart & Expiry Alerts",
+      "description": "Search leave remarks and dates, filter by status or cycle, inspect monthly AL/SL/CO usage at a glance, and see alerts on Home when Comp-Off credits expire within 30 days.",
+      "icon": "insights",
+      "color": "purple"
+    },
+    {
+      "title": "Full JSON Backup & Calendar (.ics) Export",
+      "description": "Export and restore a complete CutiSG JSON backup with validation preview before replacing data, and export upcoming or full leaves and holidays as RFC-5545 .ics calendars.",
+      "icon": "backup",
+      "color": "amber"
     }
   ],
-  "releaseNotes": "Added the Current Cycle working days strip and breakdown sheet with layered teal–cyan–indigo gradient styling for light and dark mode.",
+  "releaseNotes": "v1.2.0 introduces a unified teal–cyan–indigo visual refresh across all screens and modals, Long-Weekend Optimizer with one-tap planning, Calendar quick-book, History search/filters/monthly breakdown chart, Comp-Off 30-day expiry alerts, Full JSON backup & restore with preview, and RFC-5545 .ics calendar export.",
   "notesReview": {
-    "sourceHash": "43856380c9e657ce3d5f33e6f3c2651ca995f1a5e6408378b3ed5bcc285b306a",
-    "notesHash": "864792ab8e2a8022d5c757c1a4bfa10031ae6e8ea5db7094ebd77c8269942275"
+    "sourceHash": "c93d06ef78d084e00fc50008c534c1784422c8877be2de03dcacf375200cb87e",
+    "notesHash": "b0196681df4c779ff92359b323714aa2069a35c648306c5f2eb460f47b5f7faa"
   }
 }

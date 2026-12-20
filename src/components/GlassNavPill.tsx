@@ -68,8 +68,8 @@ export const GlassNavPill: React.FC<GlassNavPillProps> = ({
 
   const pillSurfaceClass =
     variant === 'bottom'
-      ? 'bg-primary/14 dark:bg-primary/24 backdrop-blur-md rounded-2xl border border-white/55 dark:border-white/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_4px_12px_rgba(0,80,72,0.10)]'
-      : 'bg-primary backdrop-blur-md rounded-full border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_12px_rgba(0,80,72,0.18)]';
+      ? 'bg-gradient-to-r from-teal-500/14 via-cyan-500/12 to-indigo-500/14 dark:from-teal-400/20 dark:via-cyan-400/16 dark:to-indigo-400/20 backdrop-blur-md rounded-2xl border border-teal-400/35 dark:border-cyan-300/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.6),0_4px_14px_rgba(13,148,136,0.12)]'
+      : 'bg-gradient-to-r from-teal-600 via-cyan-600 to-indigo-600 dark:from-teal-400 dark:via-cyan-400 dark:to-indigo-400 backdrop-blur-md rounded-full border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_4px_14px_rgba(13,148,136,0.22)]';
 
   const outerVerticalClass = variant === 'bottom' ? 'top-1.5 bottom-1.5' : 'top-1 bottom-1';
 
