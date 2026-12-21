@@ -1,6 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseOfficialHolidays, mergeHolidaySources } from '../src/utils/officialHolidays.ts';
+import {
+  ALL_GAZETTED_HOLIDAYS,
+  SINGAPORE_HOLIDAYS_2025,
+  SINGAPORE_HOLIDAYS_2026,
+  SINGAPORE_HOLIDAYS_2027,
+  SINGAPORE_HOLIDAYS_2028,
+} from '../src/data/singaporeHolidays2026.ts';
 import handler from '../api/holidays.ts';
 
 const nationalDay = { date: '2026-08-09', observedDate: '2026-08-10', name: 'National Day', dayOfWeek: 'Sunday', isLongWeekend: true, description: '' };
@@ -54,3 +61,30 @@ test('official and cached holiday labels use Substitute without changing dates',
   const cached = mergeHolidaySources([], [{ ...nationalDay, date: '2026-08-10', observedDate: undefined, name: 'National Day (Observed)' }], []);
   assert.equal(cached.all[0].name, 'National Day (Substitute)');
 });
+
+test('bundled 2025–2028 Singapore holidays match MOM dates, weekdays, and Saturday comp-off eligibility', () => {
+  const weekdayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  for (const list of [SINGAPORE_HOLIDAYS_2025, SINGAPORE_HOLIDAYS_2026, SINGAPORE_HOLIDAYS_2027, SINGAPORE_HOLIDAYS_2028]) {
+    assert.equal(list.length, 11);
+  }
+  for (const h of ALL_GAZETTED_HOLIDAYS) {
+    const day = new Date(h.date + 'T00:00:00Z').getUTCDay();
+    assert.equal(h.dayOfWeek, weekdayNames[day], `${h.date} ${h.name} dayOfWeek mismatch`);
+    if (day === 6) {
+      assert.equal(h.isCompOffEligible, true, `${h.date} ${h.name} should be Saturday comp-off eligible`);
+    }
+    if (h.observedDate) {
+      assert.equal(day, 0, `${h.date} ${h.name} observedDate should only apply to Sunday holidays`);
+    }
+  }
+  const hariRayaHaji2027 = SINGAPORE_HOLIDAYS_2027.find(h => h.name === 'Hari Raya Haji');
+  assert.equal(hariRayaHaji2027.date, '2027-05-17');
+  assert.equal(hariRayaHaji2027.dayOfWeek, 'Monday');
+  assert.equal(hariRayaHaji2027.observedDate, undefined);
+
+  const deepavali2027 = SINGAPORE_HOLIDAYS_2027.find(h => h.name === 'Deepavali');
+  assert.equal(deepavali2027.date, '2027-10-28');
+  assert.equal(deepavali2027.dayOfWeek, 'Thursday');
+  assert.equal(deepavali2027.isLongWeekend, false);
+});
+

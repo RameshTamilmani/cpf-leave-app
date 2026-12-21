@@ -10,7 +10,7 @@
     },
     {
       "title": "Long-Weekend Optimizer & Calendar Quick-Book",
-      "description": "Discover upcoming 3–5+ day breaks from Singapore public holidays, pre-fill the full start-to-end bridge leave date range with one tap, and book directly from any working day selected in Calendar.",
+      "description": "Discover upcoming 3–5+ day breaks from verified Singapore MOM public holidays (including Deepavali 2027 on Thu 28 Oct and Hari Raya Haji 2027 on Mon 17 May), pre-fill the full start-to-end bridge leave date range with one tap, and book directly from Calendar.",
       "icon": "luggage",
       "color": "blue"
     },
@@ -27,9 +27,9 @@
       "color": "amber"
     }
   ],
-  "releaseNotes": "v1.2.0 introduces a unified teal–cyan–indigo visual refresh across all screens and modals, Long-Weekend Optimizer with full bridge date-range pre-fill, Calendar quick-book, History search/filters/monthly breakdown chart, Comp-Off 30-day expiry alerts, Full JSON backup & restore with preview, and RFC-5545 .ics calendar export.",
+  "releaseNotes": "v1.2.0 introduces a unified teal–cyan–indigo visual refresh across all screens and modals, Long-Weekend Optimizer with full bridge date-range pre-fill, Calendar quick-book, corrected official MOM 2027 holiday dates (Deepavali 28 Oct Thu, Hari Raya Haji 17 May Mon) and 2026–2027 festival dates, History search/filters/monthly breakdown chart, Comp-Off 30-day expiry alerts, Full JSON backup & restore with preview, and RFC-5545 .ics calendar export.",
   "notesReview": {
-    "sourceHash": "07cdfea58b4c65619a8eb8c4a16fc931d06899eec21c9d28957efb23ac9def40",
-    "notesHash": "0c6930be62d9aee262c03dcde0d6450af84777d86115ab879b2e7285b135eef0"
+    "sourceHash": "57b91e9756954db5c3263e8202b64b622c8d22166fb51cd068298557eb4aa118",
+    "notesHash": "fad8f5f9ca636131fb1851dc7618aca21b427330e395834999579292de1159d9"
   }
 }

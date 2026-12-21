@@ -24,13 +24,13 @@ export interface IndianHoliday {
   description: string;
 }
 
-// Major Indian Gazetted Holidays and Key Festivals
+// Major Indian Gazetted Holidays and Key Festivals (2026–2027)
 export const INDIAN_HOLIDAYS: IndianHoliday[] = [
   { date: '2026-01-14', name: 'Pongal / Makar Sankranti', emoji: '🌾', description: 'Traditional harvest festival celebrating prosperity and new beginnings.' },
   { date: '2026-01-26', name: 'Republic Day', emoji: '🇮🇳', description: 'Celebrating the Constitution of India and national pride.' },
-  { date: '2026-03-04', name: 'Maha Shivratri', emoji: '🔱', description: 'Auspicious night of spiritual reflection and celebration.' },
+  { date: '2026-02-15', name: 'Maha Shivratri', emoji: '🔱', description: 'Auspicious night of spiritual reflection and celebration.' },
+  { date: '2026-03-04', name: 'Holi', emoji: '🎨', description: 'Festival of vibrant colours, spring joy, and harmony.' },
   { date: '2026-03-21', name: 'Eid-ul-Fitr', emoji: '🌙', description: 'Joyful celebration marking the conclusion of Ramadan.' },
-  { date: '2026-03-26', name: 'Holi', emoji: '🎨', description: 'Festival of vibrant colours, spring joy, and harmony.' },
   { date: '2026-04-14', name: 'Tamil New Year / Baisakhi / Ambedkar Jayanti', emoji: '🌸', description: 'New year harvest festival and commemoration of Dr. B.R. Ambedkar.' },
   { date: '2026-05-01', name: 'May Day (Workers Day)', emoji: '🛠️', description: 'Honouring the contributions of workers nationwide.' },
   { date: '2026-05-27', name: 'Bakrid / Eid al-Adha', emoji: '🕌', description: 'Festival of sacrifice, devotion, and compassion.' },
@@ -44,7 +44,26 @@ export const INDIAN_HOLIDAYS: IndianHoliday[] = [
   { date: '2026-10-20', name: 'Vijayadashami / Dussehra', emoji: '🏹', description: 'Celebrating the triumph of good over evil.' },
   { date: '2026-11-08', name: 'Deepavali / Diwali', emoji: '🪔', description: 'Festival of lights bringing joy, brightness, and prosperity.' },
   { date: '2026-11-24', name: 'Guru Nanak Jayanti', emoji: '🕯️', description: 'Commemorating the birth and teachings of Guru Nanak Dev Ji.' },
-  { date: '2026-12-25', name: 'Christmas Day', emoji: '🎄', description: 'Peace and goodwill to all celebrating Christmas.' }
+  { date: '2026-12-25', name: 'Christmas Day', emoji: '🎄', description: 'Peace and goodwill to all celebrating Christmas.' },
+  // 2027 Major Indian Festivals
+  { date: '2027-01-15', name: 'Pongal / Makar Sankranti', emoji: '🌾', description: 'Traditional harvest festival celebrating prosperity and new beginnings.' },
+  { date: '2027-01-26', name: 'Republic Day', emoji: '🇮🇳', description: 'Celebrating the Constitution of India and national pride.' },
+  { date: '2027-03-06', name: 'Maha Shivratri', emoji: '🔱', description: 'Auspicious night of spiritual reflection and celebration.' },
+  { date: '2027-03-10', name: 'Eid-ul-Fitr', emoji: '🌙', description: 'Joyful celebration marking the conclusion of Ramadan.' },
+  { date: '2027-03-22', name: 'Holi', emoji: '🎨', description: 'Festival of vibrant colours, spring joy, and harmony.' },
+  { date: '2027-04-14', name: 'Tamil New Year / Baisakhi / Ambedkar Jayanti', emoji: '🌸', description: 'New year harvest festival and commemoration of Dr. B.R. Ambedkar.' },
+  { date: '2027-05-01', name: 'May Day (Workers Day)', emoji: '🛠️', description: 'Honouring the contributions of workers nationwide.' },
+  { date: '2027-05-17', name: 'Bakrid / Eid al-Adha', emoji: '🕌', description: 'Festival of sacrifice, devotion, and compassion.' },
+  { date: '2027-08-15', name: 'Independence Day', emoji: '🇮🇳', description: 'Celebrating freedom, sovereignty, and unity across the nation.' },
+  { date: '2027-08-17', name: 'Raksha Bandhan', emoji: '🪢', description: 'Celebrating the bond of love, care, and protection.' },
+  { date: '2027-08-25', name: 'Krishna Janmashtami', emoji: '🦚', description: 'Celebrating the birth of Lord Krishna with devotion and joy.' },
+  { date: '2027-09-04', name: 'Ganesh Chaturthi', emoji: '🐘', description: 'Celebrating the arrival of Lord Ganesha, remover of obstacles.' },
+  { date: '2027-10-02', name: 'Gandhi Jayanti', emoji: '🕊️', description: 'Commemorating the birth of Mahatma Gandhi and non-violence.' },
+  { date: '2027-10-07', name: 'Maha Ashtami / Durga Puja', emoji: '🪔', description: 'Festive celebrations of Durga Puja marking triumph of righteousness.' },
+  { date: '2027-10-09', name: 'Ayudha Puja / Vijayadashami', emoji: '🏹', description: 'Celebrating the triumph of good over evil.' },
+  { date: '2027-10-29', name: 'Diwali (India)', emoji: '🪔', description: 'Festival of lights in India. Note: Singapore gazetted Deepavali public holiday is Thursday 28 Oct 2027.' },
+  { date: '2027-11-14', name: 'Guru Nanak Jayanti', emoji: '🕯️', description: 'Commemorating the birth and teachings of Guru Nanak Dev Ji.' },
+  { date: '2027-12-25', name: 'Christmas Day', emoji: '🎄', description: 'Peace and goodwill to all celebrating Christmas.' }
 ];
 
 /**

@@ -132,6 +132,7 @@ export const SINGAPORE_HOLIDAYS_2027: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: 'Gazetted Public Holiday falls on a Saturday. Pursuant to MOM Employment Act Section 88, a full 1-day comp-off credit or off-in-lieu is granted.',
     emoji: '🧧',
+    isCompOffEligible: true,
     momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   },
   {
@@ -172,16 +173,16 @@ export const SINGAPORE_HOLIDAYS_2027: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: 'Gazetted Singapore Public Holiday falls on a Saturday. Accrues +1 Comp-Off Day under statutory MOM employment guidelines.',
     emoji: '👷',
+    isCompOffEligible: true,
     momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   },
   {
-    date: '2027-05-16',
+    date: '2027-05-17',
     name: 'Hari Raya Haji',
-    dayOfWeek: 'Sunday',
+    dayOfWeek: 'Monday',
     isLongWeekend: true,
-    observedDate: '2027-05-17',
-    longWeekendText: 'Substitute Mon 17 May (Long Weekend)',
-    description: 'Falls on Sunday; following Monday 17 May serves as statutory off-day.',
+    longWeekendText: '3-Day Weekend 🎉',
+    description: 'Commemoration of faith and devotion during Hajj pilgrimage. 3-day long weekend (15–17 May 2027).',
     emoji: '🕌',
     momSection: 'MOM Section 88'
   },
@@ -205,12 +206,11 @@ export const SINGAPORE_HOLIDAYS_2027: PublicHoliday[] = [
     momSection: 'MOM Section 88'
   },
   {
-    date: '2027-10-29',
+    date: '2027-10-28',
     name: 'Deepavali',
-    dayOfWeek: 'Friday',
-    isLongWeekend: true,
-    longWeekendText: '3-Day Weekend 🎉',
-    description: 'Festival of Lights. 3-day long weekend.',
+    dayOfWeek: 'Thursday',
+    isLongWeekend: false,
+    description: 'Festival of Lights. Official gazetted MOM public holiday on Thursday 28 October 2027.',
     emoji: '🪔',
     momSection: 'MOM Section 88'
   },
@@ -222,7 +222,8 @@ export const SINGAPORE_HOLIDAYS_2027: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: 'Falls on Saturday; statutory +1 comp-off credit granted.',
     emoji: '🎄',
-    momSection: 'MOM Section 88'
+    isCompOffEligible: true,
+    momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   }
 ];
 
@@ -301,6 +302,7 @@ export const SINGAPORE_HOLIDAYS_2025: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: 'Falls on a Saturday; under MOM Employment Act Sec 88, +1 Comp-Off day is credited.',
     emoji: '🕌',
+    isCompOffEligible: true,
     momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   },
   {
@@ -311,6 +313,7 @@ export const SINGAPORE_HOLIDAYS_2025: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: "Singapore's 60th National Day falls on Saturday; +1 Comp-Off credit granted.",
     emoji: '🇸🇬',
+    isCompOffEligible: true,
     momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   },
   {
@@ -343,6 +346,7 @@ export const SINGAPORE_HOLIDAYS_2028: PublicHoliday[] = [
     longWeekendText: 'Saturday PH • +1 Comp-Off Day',
     description: 'First gazetted holiday of 2028 falls on a Saturday. +1 Comp-off credit granted.',
     emoji: '🎆',
+    isCompOffEligible: true,
     momSection: 'MOM Section 88 (Saturday Rest Compensation)'
   },
   {
